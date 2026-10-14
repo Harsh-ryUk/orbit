@@ -12,13 +12,42 @@ Logs and traces are generated from the same fault state as the metrics. The sign
 (message templates, span names); the agents that read them are generic.
 """
 import math
+import random
 import time
+from dataclasses import dataclass
 
 SERVICES = ["orders", "payments", "users"]
 HEALTHY = dict(error_rate=0.02, p95_latency=0.32, cpu=0.43, memory=0.5, db_pool=0.51,
                cache_hit=0.9, dep_error_rate=0.01, upstream_latency=0.05)
 TAU = 30.0   # seconds; lag time constant
 STEP = 5.0   # seconds; metric sample interval
+
+
+@dataclass
+class FaultSpec:
+    """A fault type defined as data. Register with register_fault(); inject with Sim.inject(name, service).
+    metrics:  metric -> value on the affected service (every service if scope="all"); redis_up sets the redis component.
+    log:      (level, template with {n}/{rid}) emitted while active, or None for a silent fault.
+    spans:    trace edits: ("slow", span, dur) | ("error", span, msg) failing requests only | ("error_all", span, msg) |
+              ("add", span, kind, dur[, err]).
+    fixed_by: remediation actions that clear it on that service: restart_service | scale_service | clear_cache.
+              A change (below) is instead cleared by rolling it back.
+    change:   ("deploy"|"config", ref) recorded as a deployment/config event at injection time."""
+    metrics: dict
+    log: tuple = None
+    spans: tuple = ()
+    fixed_by: tuple = ()
+    scope: str = "service"
+    change: tuple = None
+
+
+FAULT_SPECS = {}
+
+
+def register_fault(name, spec):
+    FAULT_SPECS[name] = spec
+
+
 ROOT = {"orders": "POST /orders", "payments": "POST /payments", "users": "GET /users"}
 REPO = {"orders": "OrderRepository.fetch_batch", "payments": "LedgerRepository.fetch_batch", "users": "UserRepository.fetch_batch"}
 _LOG = {  # fault -> (level, template); {n} varies per line, {rid} is a request id
@@ -43,8 +72,10 @@ _SYMPTOMS = {
 
 
 class Sim:
-    def __init__(self, seed_time=None):
+    def __init__(self, seed_time=None, seed=None, noise=0.0):
+        """noise: multiplicative sd of measurement jitter on metrics (0 = deterministic, the original behaviour)."""
         self.t = seed_time if seed_time is not None else time.time()
+        self.rng, self.noise = random.Random(seed), noise
         self.services = SERVICES + ["redis"]
         self.faults = []  # dicts: name, service, start
         self.versions = {s: "v2.8.0" for s in SERVICES}
@@ -54,6 +85,7 @@ class Sim:
         self.cur[("redis", "redis_up")] = 1.0
         self._hist = []  # (t, {key: value})
         self._logs, self._traces, self._seq = [], [], 0
+        self._noisy = dict(self.cur)
         self._snap()
 
     # ---- target interface -------------------------------------------------
@@ -73,7 +105,7 @@ class Sim:
             self._emit()
 
     def metrics(self):
-        return dict(self.cur)
+        return dict(self._noisy)
 
     def history(self):
         return self._hist
@@ -91,8 +123,18 @@ class Sim:
         return getattr(self, "_do_" + action)(**p)
 
     # ---- fault injection (not part of the target interface) ---------------
-    def inject(self, name, service="orders", delay=0.0, **extra):
+    def inject(self, name, service="orders", delay=0.0, duration=None, **extra):
+        """duration: the fault clears itself after this many seconds (a transient)."""
         self.faults.append(dict(name=name, service=service, start=self.t + delay, **extra))
+        if duration:
+            self.faults[-1]["end"] = self.t + delay + duration
+        spec = FAULT_SPECS.get(name)
+        if spec and spec.change:
+            kind, ref = spec.change
+            book = self.versions if kind == "deploy" else self.configs
+            self._change(service, kind, ref, book[service])
+            book[service] = ref
+            self.faults[-1]["version"] = ref
         if name == "bad_deploy":
             ver = extra.get("version", "v2.8.1")
             self._change(service, "deploy", ver, self.versions[service])
@@ -111,21 +153,37 @@ class Sim:
     def _change(self, service, kind, ref, previous):
         self._changes.append(dict(t=self.t, service=service, kind=kind, ref=ref, previous=previous, rolled_back=False))
 
+    def _jitter(self, key, v):
+        if key[1] == "redis_up":
+            return v
+        v *= 1 + self.rng.gauss(0, self.noise)
+        v = max(v, 0.0)
+        return min(v, 1.0) if key[1] in ("error_rate", "cpu", "memory", "db_pool", "cache_hit", "dep_error_rate") else v
+
     def _snap(self):
-        self._hist.append((self.t, dict(self.cur)))
+        self._noisy = {k: self._jitter(k, v) for k, v in self.cur.items()} if self.noise else dict(self.cur)
+        self._hist.append((self.t, self._noisy))
 
     def _active(self, s):
-        return [f for f in self.faults if f["start"] <= self.t and (
-            f["service"] == s or f["name"] == "redis_down" or (f["name"] == "dependency_down" and s in ("orders", "payments")))]
+        return [f for f in self.faults if self._live(f) and (
+            f["service"] == s or f["name"] == "redis_down" or (f["name"] == "dependency_down" and s in ("orders", "payments"))
+            or (f["name"] in FAULT_SPECS and FAULT_SPECS[f["name"]].scope == "all"))]
+
+    def _live(self, f):
+        return f["start"] <= self.t < f.get("end", float("inf"))
 
     def _emit(self):
         for s in SERVICES:
             act = self._active(s)
             err = self.cur[(s, "error_rate")]
             self._logs.append(dict(t=self.t, service=s, level="INFO", msg=f"health check ok in {self.cur[(s, 'p95_latency')] * 1000:.0f}ms"))
-            for i in range(int(err * 20 + 0.5) if act else 0):
+            n_err = int(err * 20 + (self.rng.random() if self.noise else 0.5)) if act else 0
+            for i in range(n_err):
                 f = act[i % len(act)]
-                lvl, tpl = _LOG[f["name"]]
+                entry = _LOG.get(f["name"]) or (FAULT_SPECS[f["name"]].log if f["name"] in FAULT_SPECS else None)
+                if entry is None:
+                    continue
+                lvl, tpl = entry
                 self._seq += 1
                 msg = (tpl % REPO[s] if "%s" in tpl else tpl).format(n=10 + self._seq % 7, rid=f"{self._seq:08x}")
                 self._logs.append(dict(t=self.t, service=s, level=lvl, msg=msg))
@@ -153,6 +211,17 @@ class Sim:
                 add("external_api.call", "external", 0.9, "503 Service Unavailable from api.elevenlabs.io" if failing else None)
             else:
                 add("external_api.call", "external", 0.12 * mult)
+        for n in names:
+            for e in (FAULT_SPECS[n].spans if n in FAULT_SPECS else ()):
+                if e[0] == "add":
+                    add(e[1], e[2], e[3], e[4] if len(e) > 4 and failing else None)
+                    continue
+                for x in sp:
+                    if x["name"] == e[1]:
+                        if e[0] == "slow":
+                            x["dur"] = e[2]
+                        elif e[0] == "error_all" or (e[0] == "error" and failing):
+                            x["err"] = e[2]
         if failing:  # errors propagate to the root span
             errs = [x["err"] for x in sp[1:] if x["err"]]
             sp[0]["err"] = errs[0] if errs else ("ConnectionResetError: worker restarted" if "memory_leak" in names else "DeadlineExceeded")
@@ -166,7 +235,7 @@ class Sim:
             tgt[key] = min(tgt[key], v) if low_is_bad else max(tgt[key], v)
 
         for f in self.faults:
-            if f["start"] > self.t:
+            if not self._live(f):
                 continue
             n, s = f["name"], f["service"]
             if n in _SYMPTOMS:
@@ -182,6 +251,14 @@ class Sim:
                 for x, e in (("orders", 0.25), ("payments", 0.40)):
                     worse((x, "dep_error_rate"), 0.9)
                     worse((x, "error_rate"), e)
+            elif n in FAULT_SPECS:
+                spec = FAULT_SPECS[n]
+                for m, v in spec.metrics.items():
+                    if m == "redis_up":
+                        tgt[("redis", "redis_up")] = min(tgt[("redis", "redis_up")], v)
+                        continue
+                    for x in (SERVICES if spec.scope == "all" else [s]):
+                        worse((x, m), v, low_is_bad=(m == "cache_hit"))
         return tgt
 
     # ---- remediation primitives (called via apply) ---------------------------
@@ -192,18 +269,25 @@ class Sim:
     def _clear(self, names, service):
         self.faults = [f for f in self.faults if not (f["name"] in names and f["service"] == service)]
 
+    def _clear_specs(self, action, service):
+        self.faults = [f for f in self.faults if not (f["name"] in FAULT_SPECS and action in FAULT_SPECS[f["name"]].fixed_by
+                                                       and f["service"] == service)]
+
     def _do_restart_service(self, service):
         self._check(service)
+        self._clear_specs("restart_service", service)
         self._clear({"db_exhaustion", "memory_leak", "redis_down"}, service)
         return {"ok": True, "detail": f"restarted {service}"}
 
     def _do_scale_service(self, service, replicas=None):
         self._check(service)
+        self._clear_specs("scale_service", service)
         self._clear({"cpu_saturation"}, service)
         return {"ok": True, "detail": f"scaled {service}"}
 
     def _do_clear_cache(self, service):
         self._check(service)
+        self._clear_specs("clear_cache", service)
         return {"ok": True, "detail": f"cleared cache for {service}"}
 
     def _do_rollback_deployment(self, service, target_version):

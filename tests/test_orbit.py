@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -149,3 +151,58 @@ def test_slo_breach_still_takes_priority_over_component_trigger():
     sim.inject("redis_down", "redis")                # the simulator's redis_down also breaches error rate / latency
     sim.wait(120)
     assert "redis_up" not in detect(sim)[1]
+
+
+# ---- mechanisms added after the first held-out look: re-diagnosis, settle, null hypothesis, smoothing --------------------
+def _drive(sim, orbit):
+    while not detect(sim):
+        sim.wait(5)
+    s, why = detect(sim)
+    inc = orbit.investigate(orbit.open_incident(s, dict(reason=why))["id"])
+    while inc["status"] == "AWAITING_APPROVAL":
+        inc = orbit.approve(inc["id"], "t")
+    return inc
+
+
+def test_two_simultaneous_faults_are_found_and_fixed_one_after_the_other():
+    sim = Sim(seed=3, noise=0.05)
+    orbit = Orbit(sim, Store())
+    sim.wait(1200)
+    sim.inject("db_exhaustion", "users")
+    sim.inject("memory_leak", "orders", delay=40)
+    inc = _drive(sim, orbit)
+    fixed = {(a["action_type"], a["parameters"].get("service")) for a in inc["actions"] if a["execution_status"] == "success"}
+    assert inc["final_status"] == "RECOVERED" and {("restart_service", "users"), ("restart_service", "orders")} <= fixed
+
+
+def test_unfamiliar_fault_escalates_with_no_action_instead_of_guessing():
+    from simulator.sim import FaultSpec, register_fault
+    register_fault("test_weird_fault", FaultSpec(metrics={"p95_latency": 1.4, "error_rate": 0.1}, log=("ERROR", "weird failure {n} req={rid}")))
+    sim = Sim(seed=4, noise=0.05)
+    orbit = Orbit(sim, Store())
+    sim.wait(1200)
+    sim.inject("test_weird_fault", "payments")
+    inc = _drive(sim, orbit)
+    assert inc["final_status"] == "ESCALATED" and inc["actions"] == []
+    assert inc["rca"]["category"] == "unknown" and "no known cause" in inc["escalation_reason"]
+    assert any(json.loads(l)["event"].get("agent") == "settle" for l in orbit.store.audit_log)   # it looked again before giving up
+
+
+def test_one_noisy_sample_does_not_create_an_anomaly():
+    from orbit.agents import metrics_agent
+    sim = Sim(seed=5, noise=0.0)
+    sim.wait(1200)
+    sim._hist[-1][1][("orders", "error_rate")] = 0.9                      # a single wild reading
+    sim._noisy = sim._hist[-1][1]
+    assert not [a for a in metrics_agent(sim) if a["metric"] == "error_rate"]
+
+
+def test_a_rolled_back_change_stops_counting_as_evidence():
+    from orbit.agents import deployment_agent
+    sim = Sim()
+    sim.wait(1200)
+    sim.inject("bad_deploy", "orders")
+    sim.wait(60)
+    assert deployment_agent(sim, sim.now())
+    sim.apply("rollback_deployment", service="orders", target_version="v2.8.0")
+    assert deployment_agent(sim, sim.now()) == []

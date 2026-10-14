@@ -1,5 +1,5 @@
 """Recovery verification: telemetry, not exit codes, decides success."""
-from .agents import RULES
+from .agents import RULES, smoothed
 
 OFFSETS = [0, 30, 60, 120, 300]
 
@@ -12,7 +12,7 @@ def verify(target, anomalies):  # sample offsets: target.verify_offsets if it de
     for off in getattr(target, "verify_offsets", OFFSETS):
         target.wait(off - last)
         last = off
-        cur = target.metrics()
+        cur = smoothed(target, 15)
         # a series with no data right now (e.g. service restarting) is unknown, not healthy
         ok = {k: k in cur and RULES[k[1]][1](cur[k], a["baseline"]) for k, a in before.items()}
         samples.append(dict(offset=off, healthy=sum(ok.values()), total=len(ok), values={f"{k[0]}.{k[1]}": cur.get(k) for k in before}))

@@ -10,6 +10,11 @@ class Scenario:
     category: str            # ground-truth root-cause category
     service: str             # ground-truth affected service
     fix: tuple = ()          # acceptable remediation tools; () => correct behavior is to escalate
+    categories: tuple = None  # acceptable top-1 root-cause categories (e.g. combined faults); None -> (category,); category=None -> RCA unscored
+    group: str = "dev"       # dev | single | decoy | combined | ood | control ...
+    noise: float = 0.0       # measurement jitter (sd) in the simulator
+    seed: int = 0
+    control: bool = False    # no fault: the correct behaviour is to NOT open an incident
 
 
 def _d(sim, svc, secs):  # decoy: benign deploy `secs` before the fault

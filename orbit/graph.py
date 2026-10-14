@@ -7,7 +7,7 @@ from langgraph.graph import END, START, StateGraph
 
 from . import hypothesis as hyp
 from . import tools as toolbox
-from .agents import deployment_agent, fmt, log_agent, metrics_agent, timeline, trace_agent
+from .agents import brief, deployment_agent, fmt, log_agent, metrics_agent, timeline, trace_agent
 from .laya import HeuristicLaya
 from .policy import Policy
 from .rag import load_runbooks, retrieve
@@ -34,6 +34,9 @@ class IncidentState(TypedDict, total=False):
     execution_result: dict
     recovery_result: dict
     final_status: str
+    settle_rounds: int
+    focus: str
+    prev_category: str
 
 
 class Orbit:
@@ -77,7 +80,7 @@ class Orbit:
     def _decide(self, id, category, payload):
         d = self.laya.decide(category, payload)
         self.store.audit(incident_id=id, agent=category, decision_engine=d.engine, decision=d.label,
-                         confidence=d.confidence, rationale=d.rationale)
+                         confidence=d.confidence, rationale=d.rationale, latency_ms=round(d.latency_ms, 3))
         return d
 
     # ---- graph ----------------------------------------------------------------
@@ -92,7 +95,8 @@ class Orbit:
             inc = st.get(s["incident_id"])
             anoms = metrics_agent(tg)
             err = tg.metrics().get((inc["service"], "error_rate"), 0.0)
-            d = S._decide(inc["id"], "severity", dict(error_rate=err, services_affected=len({a["service"] for a in anoms})))
+            d = S._decide(inc["id"], "severity", dict(error_rate=err, services_affected=len({a["service"] for a in anoms}),
+                                                      context=brief(inc["service"], inc["trigger"]["reason"], anoms, [], [], None)))
             st.update(inc["id"], severity=d.label)
             return {}
 
@@ -109,13 +113,15 @@ class Orbit:
             logs = log_agent(tg, onset)
             for g in logs[:5]:
                 S._ev(id, "logs", "signature", f"{g['service']} {g['level']} x{g['count']}{' (new)' if g['is_new'] else ''}: {g['sample']}")
-            tr = trace_agent(tg, st.get(id)["service"], onset)
+            slo = [a for a in anoms if a["service"] != "redis" and a["metric"] in ("error_rate", "p95_latency")]
+            focus = slo[0]["service"] if slo else st.get(id)["service"]   # the service that is hurting now (may differ from the first alert)
+            tr = trace_agent(tg, focus, onset)
             if tr:
                 bn = tr["bottleneck"]
                 S._ev(id, "traces", "summary", f"{tr['service']}: failing path {' -> '.join(tr['path']) or 'none'}; "
                       f"bottleneck {bn['name'] if bn else 'none'}; new operations {tr['new_ops'] or 'none'}")
-            st.update(id, anomalies=anoms, log_signatures=logs[:10], trace_summary=tr)  # shown by the dashboard
-            return dict(anomalies=anoms, changes=changes, logs=logs, traces=tr)
+            st.update(id, anomalies=anoms, log_signatures=logs[:10], trace_summary=tr, focus_service=focus)  # shown by the dashboard
+            return dict(anomalies=anoms, changes=changes, logs=logs, traces=tr, focus=focus)
 
         def build_timeline(s):
             st.update(s["incident_id"], timeline=timeline(s["anomalies"], s["changes"], tg.now(), s["logs"]))
@@ -128,7 +134,8 @@ class Orbit:
 
         def test(s):
             id = s["incident_id"]
-            hs = hyp.test_all(s["hypotheses"], st.get(id)["service"], s["anomalies"], s["changes"], s["logs"], s["traces"])
+            hs = hyp.test_all(s["hypotheses"], s["focus"], s["anomalies"], s["changes"], s["logs"], s["traces"],
+                              S.policy.cfg.get("unknown_prior", 2.0))
             for h in hs:
                 for t in h["tests"]:
                     S._ev(id, "hypothesis_test", h["category"], f"{h['category']}: predicts '{t['prediction']}' -> {t['observed']} "
@@ -157,15 +164,28 @@ class Orbit:
         def rca(s):
             id, h = s["incident_id"], s["hypotheses"][0]
             inc = st.get(id)
-            r = dict(root_cause=f"{h['description']} on {inc['service']}", category=h["category"], confidence=h["confidence"],
+            r = dict(root_cause=f"{h['description']} on {s['focus']}", category=h["category"], confidence=h["confidence"],
                      supporting_evidence=h["supporting"], contradicting_evidence=h["contradicting"],
                      affected_services=sorted({a["service"] for a in s["anomalies"]}), timeline=inc["timeline"])
             S._set(id, "RCA_CONFIRMED", root_cause=r["root_cause"], root_cause_confidence=h["confidence"], rca=r)
             S.store.audit(incident_id=id, agent="rca", decision=h["category"], confidence=h["confidence"])
             return dict(root_cause=r)
 
+        def route_rca(s):
+            """Look again before acting on a diagnosis that is weak or has changed since the last look (symptoms may still be ramping)."""
+            cfg, r = S.policy.cfg, s["root_cause"]
+            unstable = r["confidence"] < cfg["settle_confidence"] or (s.get("prev_category") is not None and r["category"] != s["prev_category"])
+            return "settle" if s.get("settle_rounds", 0) < cfg["settle_rounds"] and unstable else "remediate"
+
+        def settle(s):
+            n = s.get("settle_rounds", 0) + 1
+            S.store.audit(incident_id=s["incident_id"], agent="settle", decision=f"look again ({n})", rationale=
+                          f"diagnosis {s['root_cause']['category']} at {s['root_cause']['confidence']:.0%} is not yet stable")
+            tg.wait(S.policy.cfg["settle_wait_s"])
+            return dict(settle_rounds=n, prev_category=s["root_cause"]["category"])
+
         def remediate(s):
-            id, svc = s["incident_id"], st.get(s["incident_id"])["service"]
+            id, svc = s["incident_id"], s["focus"]
             cands = []
             for rank, h in enumerate(s["hypotheses"][:3], 1):
                 if h["confidence"] < 0.05:
@@ -185,12 +205,14 @@ class Orbit:
 
         def decide(s):
             id, rc = s["incident_id"], s["root_cause"]["confidence"]
-            a = S._decide(id, "action", dict(candidates=s["candidates"], tried=s["tried"], rca_confidence=rc))
+            inc = st.get(id)
+            ctx = brief(inc["service"], inc["trigger"]["reason"], s["anomalies"], s["changes"], s["logs"], s["traces"], s["hypotheses"])
+            a = S._decide(id, "action", dict(candidates=s["candidates"], tried=s["tried"], rca_confidence=rc, context=ctx))
             if a.label == toolbox.NO_ACTION:
                 return dict(selected_action=None, laya_decision=a.dict(), policy_decision=dict(decision="BLOCK", reasons=["no action"]), approval=None)
             c = next(c for c in s["candidates"] if c["key"] not in s["tried"] and c["label"] == a.label)
-            risk = S._decide(id, "risk", dict(tool=c["tool"]))
-            appr = S._decide(id, "approval", dict(risk=risk.label, confidence=a.confidence))
+            risk = S._decide(id, "risk", dict(tool=c["tool"], params=c["params"]))
+            appr = S._decide(id, "approval", dict(risk=risk.label, confidence=a.confidence, context=ctx))
             pol = S.policy.decide(c["tool"], appr.label, rc)
             S.store.audit(incident_id=id, agent="policy", decision=pol["decision"], action=c["tool"], reasons=pol["reasons"])
             rec = dict(id=f"A{len(st.get(id)['actions']) + 1}", action_type=c["tool"], parameters=c["params"], risk=risk.label,
@@ -236,19 +258,24 @@ class Orbit:
             v = verify(tg, s["anomalies"]) if s["execution_result"]["ok"] else dict(status="FAILED", healthy=0, total=len(s["anomalies"]), samples=[], rows=[])
             d = S._decide(id, "recovery", dict(verification=v))
             st.update(id, recovery=v["rows"])
+            S.store.audit(incident_id=id, agent="verifier", decision=v["status"], rationale="telemetry verification (authoritative)")
             tried = s["tried"] + [c["key"]]
             if v["status"] == "RECOVERED":
                 return dict(recovery_result=v, tried=tried)
             # ponytail: no undo executed; restart/clear_cache have nothing to undo, scale-up is harmless, a failed rollback stays rolled back.
             S._set(id, "INVESTIGATING")
-            return dict(recovery_result=v, tried=tried, iteration=s["iteration"] + 1)
+            return dict(recovery_result=v, tried=tried, iteration=s["iteration"] + 1, settle_rounds=0, prev_category=None)
 
         def route_verify(s):
             if s["recovery_result"]["status"] == "RECOVERED":
                 return "memory"
-            e = S._decide(s["incident_id"], "escalation", dict(attempts=s["iteration"], max_attempts=S.policy.cfg["max_attempts"],
-                                                               no_action=False))
-            return "escalate" if e.label == "ESCALATE" else "decide"
+            cap = S.policy.cfg["max_attempts"]
+            if s["iteration"] >= cap:  # policy cap is deterministic: no decision engine can continue past it
+                S.store.audit(incident_id=s["incident_id"], agent="policy", decision="ESCALATE", rationale=f"attempt cap {cap} reached")
+                return "escalate"
+            e = S._decide(s["incident_id"], "escalation", dict(attempts=s["iteration"], max_attempts=cap, no_action=False,
+                                                               context=f"Last action {s['selected_action']['tool']} verification {s['recovery_result']['status']}."))
+            return "escalate" if e.label == "ESCALATE" else "collect"   # re-diagnose from fresh telemetry, not from the pre-fix hypotheses
 
         def memory(s):
             id, c = s["incident_id"], s["selected_action"]
@@ -269,6 +296,7 @@ class Orbit:
         def escalate(s):
             id = s["incident_id"]
             why = "approval rejected" if (s.get("approval") or {}).get("approved") is False else \
+                "no known cause explains the evidence" if (s.get("root_cause") or {}).get("category") == "unknown" else \
                 "no safe automated action" if not s.get("selected_action") else "remediation attempts exhausted or blocked"
             S._set(id, "ESCALATED", final_status="ESCALATED", escalation_reason=why, resolved_at=None, escalated_at=tg.now())
             S.store.audit(incident_id=id, agent="escalation", decision="ESCALATE", rationale=why)
@@ -276,18 +304,18 @@ class Orbit:
 
         g = StateGraph(IncidentState)
         for n, f in [("intake", intake), ("triage", triage), ("collect", collect), ("timeline", build_timeline), ("generate", generate),
-                     ("test", test), ("rag", rag), ("rca", rca), ("remediate", remediate), ("decide", decide), ("await_approval", await_approval),
+                     ("test", test), ("rag", rag), ("rca", rca), ("settle", settle), ("remediate", remediate), ("decide", decide), ("await_approval", await_approval),
                      ("execute", execute), ("verify", verify_node), ("memory", memory), ("close", close), ("escalate", escalate)]:
             g.add_node(n, f)
         g.add_edge(START, "intake")
-        for a, b in zip(["intake", "triage", "collect", "timeline", "generate", "test", "rag", "rca", "remediate", "decide"],
-                        ["triage", "collect", "timeline", "generate", "test", "rag", "rca", "remediate", "decide", "x"]):
-            if b != "x":
-                g.add_edge(a, b)
+        for a, b in [("intake", "triage"), ("triage", "collect"), ("collect", "timeline"), ("timeline", "generate"), ("generate", "test"),
+                     ("test", "rag"), ("rag", "rca"), ("remediate", "decide"), ("settle", "collect")]:
+            g.add_edge(a, b)
+        g.add_conditional_edges("rca", route_rca, ["remediate", "settle"])
         g.add_conditional_edges("decide", route_policy, ["execute", "await_approval", "escalate"])
         g.add_conditional_edges("await_approval", route_approval, ["execute", "escalate"])
         g.add_edge("execute", "verify")
-        g.add_conditional_edges("verify", route_verify, ["memory", "decide", "escalate"])
+        g.add_conditional_edges("verify", route_verify, ["memory", "collect", "escalate"])
         g.add_edge("memory", "close")
         g.add_edge("close", END)
         g.add_edge("escalate", END)

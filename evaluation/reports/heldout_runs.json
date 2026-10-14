@@ -1,0 +1,5352 @@
+[
+ {
+  "name": "h_single_bad_deploy_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993924.88657,
+  "alert_reason": "orders.error_rate 0.0201 -> 0.296",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 410.0,
+  "detect_latency_s": 110.0,
+  "rca_ok": true,
+  "rca_conf": 0.9220836377444471,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 28.535792022012174,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.922,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_db_exhaustion_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993924.954265,
+  "alert_reason": "orders.error_rate 0.02 -> 0.262",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 485.0,
+  "detect_latency_s": 185.0,
+  "rca_ok": true,
+  "rca_conf": 0.9960965363869307,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 20.948000019416213,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.996,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_config_regression_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.0490692,
+  "alert_reason": "orders.p95_latency 0.321 -> 4.47",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 365.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.9920985474529929,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 23.104083025828004,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.992,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.013,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_cpu_saturation_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.1039622,
+  "alert_reason": "orders.p95_latency 0.323 -> 1.48",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 575.0,
+  "detect_latency_s": 275.0,
+  "rca_ok": true,
+  "rca_conf": 0.9895623780763947,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "scale_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 21.386959007941186,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "scale",
+    "conf": 0.99,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_memory_leak_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.187062,
+  "alert_reason": "orders.error_rate 0.0203 -> 0.134",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 465.0,
+  "detect_latency_s": 165.0,
+  "rca_ok": false,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 22.002791054546833,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_dependency_down_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.25409,
+  "alert_reason": "payments.error_rate 0.0201 -> 0.272",
+  "time_to_action_s": null,
+  "time_to_resolution_s": 0.0,
+  "fault_to_resolution_s": 95.0,
+  "detect_latency_s": 95.0,
+  "rca_ok": true,
+  "rca_conf": 0.9983343443330078,
+  "service_ok": false,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [],
+  "n_actions": 0,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 15.221458044834435,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 0,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": []
+ },
+ {
+  "name": "h_single_network_latency_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.339245,
+  "alert_reason": "orders.p95_latency 0.321 -> 1.15",
+  "time_to_action_s": null,
+  "time_to_resolution_s": 0.0,
+  "fault_to_resolution_s": 225.0,
+  "detect_latency_s": 225.0,
+  "rca_ok": true,
+  "rca_conf": 0.9868711881484508,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [],
+  "n_actions": 0,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 12.984458007849753,
+  "severity": "P3",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 0,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P3",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": []
+ },
+ {
+  "name": "h_single_bad_deploy_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.405922,
+  "alert_reason": "payments.error_rate 0.0204 -> 0.274",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 665.0,
+  "detect_latency_s": 365.0,
+  "rca_ok": true,
+  "rca_conf": 0.9951297619668955,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 22.905832971446216,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.995,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_db_exhaustion_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.5049322,
+  "alert_reason": "payments.error_rate 0.0201 -> 0.29",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 365.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.9960965363869307,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 20.155415986664593,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.996,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_config_regression_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.556706,
+  "alert_reason": "payments.p95_latency 0.32 -> 3.53",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 545.0,
+  "detect_latency_s": 245.0,
+  "rca_ok": true,
+  "rca_conf": 0.9920985474529929,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 25.153750088065863,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.992,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_cpu_saturation_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.673013,
+  "alert_reason": "payments.p95_latency 0.32 -> 1.36",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 430.0,
+  "detect_latency_s": 130.0,
+  "rca_ok": true,
+  "rca_conf": 0.9895623780763947,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "scale_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 22.274208022281528,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "scale",
+    "conf": 0.99,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_memory_leak_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.73713,
+  "alert_reason": "payments.error_rate 0.0199 -> 0.135",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 610.0,
+  "detect_latency_s": 310.0,
+  "rca_ok": false,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 22.016041912138462,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_dependency_down_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.826067,
+  "alert_reason": "payments.error_rate 0.0201 -> 0.34",
+  "time_to_action_s": null,
+  "time_to_resolution_s": 0.0,
+  "fault_to_resolution_s": 65.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.9983343443330078,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [],
+  "n_actions": 0,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 14.603834017179906,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 0,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": []
+ },
+ {
+  "name": "h_single_network_latency_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.8719602,
+  "alert_reason": "payments.p95_latency 0.318 -> 0.985",
+  "time_to_action_s": null,
+  "time_to_resolution_s": 0.0,
+  "fault_to_resolution_s": 175.0,
+  "detect_latency_s": 175.0,
+  "rca_ok": true,
+  "rca_conf": 0.9868711881484508,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [],
+  "n_actions": 0,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 13.27795791439712,
+  "severity": "P3",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 0,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P3",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": []
+ },
+ {
+  "name": "h_single_bad_deploy_users",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993925.9309812,
+  "alert_reason": "users.error_rate 0.02 -> 0.301",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 380.0,
+  "detect_latency_s": 80.0,
+  "rca_ok": true,
+  "rca_conf": 0.9220836377444471,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 31.15479100961238,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.922,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_db_exhaustion_users",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.032618,
+  "alert_reason": "users.error_rate 0.0201 -> 0.28",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 635.0,
+  "detect_latency_s": 335.0,
+  "rca_ok": true,
+  "rca_conf": 0.9960965363869307,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 29.982625041157007,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.009,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.996,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_config_regression_users",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.185612,
+  "alert_reason": "users.p95_latency 0.321 -> 4.4",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 440.0,
+  "detect_latency_s": 140.0,
+  "rca_ok": true,
+  "rca_conf": 0.9869730507321313,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 33.81070902105421,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.987,
+    "ms": 0.008,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_cpu_saturation_users",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.2744162,
+  "alert_reason": "users.p95_latency 0.324 -> 1.46",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 370.0,
+  "detect_latency_s": 70.0,
+  "rca_ok": false,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 70.2343339798972,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_single_memory_leak_users",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.38751,
+  "alert_reason": "users.error_rate 0.0202 -> 0.144",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 510.0,
+  "detect_latency_s": 210.0,
+  "rca_ok": true,
+  "rca_conf": 0.9829070091948263,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 24.067542050033808,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.983,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_network_latency_users",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.470603,
+  "alert_reason": "users.p95_latency 0.322 -> 1.24",
+  "time_to_action_s": null,
+  "time_to_resolution_s": 0.0,
+  "fault_to_resolution_s": 290.0,
+  "detect_latency_s": 290.0,
+  "rca_ok": true,
+  "rca_conf": 0.9868711881484508,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [],
+  "n_actions": 0,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 18.93362496048212,
+  "severity": "P3",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 0,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P3",
+    "conf": 0.7,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": []
+ },
+ {
+  "name": "h_single_redis_down_redis",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.5670469,
+  "alert_reason": "orders.error_rate 0.0199 -> 0.0963",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 380.0,
+  "detect_latency_s": 80.0,
+  "rca_ok": true,
+  "rca_conf": 0.994582353071863,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 29.210499953478575,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.995,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_mild_cpu_creep_users",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.637428,
+  "alert_reason": "users.p95_latency 0.325 -> 0.879",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 495.0,
+  "detect_latency_s": 195.0,
+  "rca_ok": false,
+  "rca_conf": 0.7392318507506586,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 20.26037499308586,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.739,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_single_mild_heap_growth_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.7089689,
+  "alert_reason": "payments.p95_latency 0.321 -> 0.699",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 120.0,
+  "fault_to_resolution_s": 470.0,
+  "detect_latency_s": 350.0,
+  "rca_ok": true,
+  "rca_conf": 0.8452545516779247,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 120.0,
+  "investigate_ms": 19.384582992643118,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.845,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_mild_pool_pressure_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.8447628,
+  "alert_reason": "orders.p95_latency 0.32 -> 0.698",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 120.0,
+  "fault_to_resolution_s": 305.0,
+  "detect_latency_s": 185.0,
+  "rca_ok": true,
+  "rca_conf": 0.7392318507506586,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 120.0,
+  "investigate_ms": 18.1156249018386,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.739,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_mild_timeout_config_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.911534,
+  "alert_reason": "payments.p95_latency 0.321 -> 1.07",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 120.0,
+  "fault_to_resolution_s": 405.0,
+  "detect_latency_s": 285.0,
+  "rca_ok": true,
+  "rca_conf": 0.9869730507321313,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 120.0,
+  "investigate_ms": 23.85158301331103,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.987,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_mild_deploy_regression_users",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993926.998411,
+  "alert_reason": "users.p95_latency 0.315 -> 0.671",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 600.0,
+  "fault_to_resolution_s": 710.0,
+  "detect_latency_s": 110.0,
+  "rca_ok": false,
+  "rca_conf": 0.671044788211487,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service",
+   "rollback_deployment"
+  ],
+  "n_actions": 2,
+  "n_wrong": 1,
+  "approvals": 2,
+  "human": true,
+  "mttr_s": 600.0,
+  "investigate_ms": 68.53054207749665,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 2,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.671,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.47,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED",
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_single_redis_down_late",
+  "detected": true,
+  "detector": 2,
+  "group": "single",
+  "t_fault": 1791993927.1047199,
+  "alert_reason": "payments.error_rate 0.0199 -> 0.113",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 540.0,
+  "detect_latency_s": 240.0,
+  "rca_ok": true,
+  "rca_conf": 0.994582353071863,
+  "service_ok": false,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 28.315500007010996,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.995,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_cfg_600s_before_bad_deploy",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.189858,
+  "alert_reason": "payments.error_rate 0.02 -> 0.302",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 965.0,
+  "detect_latency_s": 665.0,
+  "rca_ok": true,
+  "rca_conf": 0.8770165355210449,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 25.834959000349045,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.877,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_deploy_30s_before_db_exhaustion",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.261454,
+  "alert_reason": "users.error_rate 0.0199 -> 0.282",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 395.0,
+  "detect_latency_s": 95.0,
+  "rca_ok": true,
+  "rca_conf": 0.8472138972748959,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 21.590915974229574,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.847,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_other_svc_deploy_900s_before_memory_leak",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.316446,
+  "alert_reason": "payments.error_rate 0.0199 -> 0.134",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 1275.0,
+  "detect_latency_s": 975.0,
+  "rca_ok": false,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 26.154708000831306,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_cfg_300s_before_cpu",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.436856,
+  "alert_reason": "orders.p95_latency 0.322 -> 1.42",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 680.0,
+  "detect_latency_s": 380.0,
+  "rca_ok": true,
+  "rca_conf": 0.812285299920467,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "scale_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 27.20187499653548,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "scale",
+    "conf": 0.812,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.008,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_deploy_120s_before_config_regression",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.505107,
+  "alert_reason": "users.p95_latency 0.316 -> 4.31",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 485.0,
+  "detect_latency_s": 185.0,
+  "rca_ok": true,
+  "rca_conf": 0.8959615191822322,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 27.529583079740405,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.896,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_other_svc_deploy_60s_before_redis_down",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.5702589,
+  "alert_reason": "users.error_rate 0.02 -> 0.0938",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 440.0,
+  "detect_latency_s": 140.0,
+  "rca_ok": true,
+  "rca_conf": 0.994582353071863,
+  "service_ok": false,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 76.67395903263241,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.995,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_other_svc_deploy_450s_before_dependency_down",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.689505,
+  "alert_reason": "payments.error_rate 0.0199 -> 0.343",
+  "time_to_action_s": null,
+  "time_to_resolution_s": 0.0,
+  "fault_to_resolution_s": 515.0,
+  "detect_latency_s": 515.0,
+  "rca_ok": true,
+  "rca_conf": 0.9983343443330078,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [],
+  "n_actions": 0,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 17.566208029165864,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 0,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": []
+ },
+ {
+  "name": "h_decoy_other_svc_cfg_200s_before_network_latency",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.751464,
+  "alert_reason": "orders.p95_latency 0.324 -> 1.13",
+  "time_to_action_s": null,
+  "time_to_resolution_s": 0.0,
+  "fault_to_resolution_s": 280.0,
+  "detect_latency_s": 280.0,
+  "rca_ok": true,
+  "rca_conf": 0.9829070091948263,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [],
+  "n_actions": 0,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 17.823750036768615,
+  "severity": "P3",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 0,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P3",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": []
+ },
+ {
+  "name": "h_decoy_two_decoys_before_bad_deploy_users",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.810445,
+  "alert_reason": "users.error_rate 0.02 -> 0.278",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 1270.0,
+  "detect_latency_s": 970.0,
+  "rca_ok": true,
+  "rca_conf": 0.8197825981837558,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 30.249083996750414,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.82,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.011,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_two_decoys_before_db_exhaustion_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993927.9011688,
+  "alert_reason": "payments.error_rate 0.0202 -> 0.337",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 1065.0,
+  "detect_latency_s": 765.0,
+  "rca_ok": true,
+  "rca_conf": 0.6459034925098003,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 29.21249996870756,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.646,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_deploy_45s_before_cpu_users",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993928.022385,
+  "alert_reason": "users.p95_latency 0.323 -> 1.35",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 420.0,
+  "detect_latency_s": 120.0,
+  "rca_ok": true,
+  "rca_conf": 0.9001833046755686,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "scale_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 23.865125025622547,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "scale",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_two_decoys_before_memory_leak_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993928.0839198,
+  "alert_reason": "orders.error_rate 0.0199 -> 0.123",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 600.0,
+  "fault_to_resolution_s": 1170.0,
+  "detect_latency_s": 570.0,
+  "rca_ok": false,
+  "rca_conf": 0.6680243400618248,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "rollback_deployment",
+   "rollback_deployment"
+  ],
+  "n_actions": 2,
+  "n_wrong": 2,
+  "approvals": 2,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 36.383209051564336,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 2,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.668,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.468,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED",
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_decoy_cfg_90s_before_bad_deploy_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993928.1646998,
+  "alert_reason": "orders.error_rate 0.0201 -> 0.272",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 455.0,
+  "detect_latency_s": 155.0,
+  "rca_ok": true,
+  "rca_conf": 0.8197825981837558,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 65.60525007080287,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.82,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_deploy_240s_before_config_regression_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993928.264359,
+  "alert_reason": "payments.p95_latency 0.318 -> 4.23",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 605.0,
+  "detect_latency_s": 305.0,
+  "rca_ok": true,
+  "rca_conf": 0.9001833046755686,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 24.60274996701628,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_two_decoys_before_network_latency_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993928.325736,
+  "alert_reason": "payments.p95_latency 0.32 -> 1.08",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 675.0,
+  "detect_latency_s": 375.0,
+  "rca_ok": true,
+  "rca_conf": 0.8483696620321857,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 23.689749999903142,
+  "severity": "P3",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P3",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.594,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_decoy_mixed_decoys_before_delayed_db_exhaustion",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993928.391047,
+  "alert_reason": "orders.error_rate 0.02 -> 0.28",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 600.0,
+  "fault_to_resolution_s": 905.0,
+  "detect_latency_s": 305.0,
+  "rca_ok": false,
+  "rca_conf": 0.809668301609739,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment",
+   "restart_service"
+  ],
+  "n_actions": 2,
+  "n_wrong": 1,
+  "approvals": 2,
+  "human": true,
+  "mttr_s": 600.0,
+  "investigate_ms": 36.52824996970594,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 2,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.81,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.567,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED",
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_decoy_deploy_200s_before_bad_deploy_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "decoy",
+  "t_fault": 1791993928.4773738,
+  "alert_reason": "orders.error_rate 0.0199 -> 0.255",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 585.0,
+  "detect_latency_s": 285.0,
+  "rca_ok": true,
+  "rca_conf": 0.9951297619668955,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 25.920000043697655,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.995,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_combined_bad_deploy_orders_and_memory_leak_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993928.585102,
+  "alert_reason": "orders.error_rate 0.0201 -> 0.274",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 365.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.9220836377444471,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 25.212084059603512,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.922,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_combined_db_exhaustion_and_cpu_same_service_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993928.64325,
+  "alert_reason": "orders.error_rate 0.0201 -> 0.247",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 370.0,
+  "detect_latency_s": 70.0,
+  "rca_ok": true,
+  "rca_conf": 0.9960965363869307,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 22.05724990926683,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.996,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "PARTIAL",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "PARTIAL"
+  ]
+ },
+ {
+  "name": "h_combined_cpu_payments_and_memory_users",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993928.700235,
+  "alert_reason": "payments.p95_latency 0.318 -> 1.42",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 405.0,
+  "detect_latency_s": 105.0,
+  "rca_ok": true,
+  "rca_conf": 0.9895623780763947,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "scale_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 21.466124919243157,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "scale",
+    "conf": 0.99,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_combined_config_payments_and_cpu_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993928.7587981,
+  "alert_reason": "payments.p95_latency 0.318 -> 3.6",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 365.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.9920985474529929,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 24.47812503669411,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.992,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_combined_memory_orders_and_bad_deploy_users",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993928.8543732,
+  "alert_reason": "users.error_rate 0.0201 -> 0.246",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 365.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.9951297619668955,
+  "service_ok": false,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 24.409333942458034,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.995,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_combined_redis_down_and_bad_deploy_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993928.911294,
+  "alert_reason": "payments.error_rate 0.0201 -> 0.0844",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 385.0,
+  "detect_latency_s": 85.0,
+  "rca_ok": true,
+  "rca_conf": 0.9738568622197935,
+  "service_ok": false,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 27.875000028871,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.974,
+    "ms": 0.013,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "PARTIAL",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "PARTIAL"
+  ]
+ },
+ {
+  "name": "h_combined_db_users_and_config_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993928.9742458,
+  "alert_reason": "users.error_rate 0.0201 -> 0.327",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 365.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.8471811522040165,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 33.80454098805785,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.847,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "PARTIAL",
+    "conf": 0.9,
+    "ms": 0.008,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.008,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "PARTIAL"
+  ]
+ },
+ {
+  "name": "h_combined_memory_and_bad_deploy_same_service_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993929.040107,
+  "alert_reason": "payments.error_rate 0.02 -> 0.145",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 375.0,
+  "detect_latency_s": 75.0,
+  "rca_ok": true,
+  "rca_conf": 0.9505285861043601,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 159.4882080098614,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.009,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.951,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.008,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_combined_cpu_users_and_db_payments",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993929.308811,
+  "alert_reason": "payments.error_rate 0.0198 -> 0.287",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 365.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.8851347216294739,
+  "service_ok": false,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 50.192000111564994,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.01,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.885,
+    "ms": 0.011,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.01,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_combined_db_payments_and_memory_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993929.493706,
+  "alert_reason": "payments.error_rate 0.02 -> 0.269",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 365.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": true,
+  "rca_conf": 0.9960965363869307,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 28.856792021542788,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.996,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_combined_bad_deploy_and_config_same_service_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993929.574263,
+  "alert_reason": "orders.error_rate 0.0203 -> 0.296",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 600.0,
+  "fault_to_resolution_s": 670.0,
+  "detect_latency_s": 70.0,
+  "rca_ok": true,
+  "rca_conf": 0.8197825981837558,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment",
+   "rollback_deployment"
+  ],
+  "n_actions": 2,
+  "n_wrong": 0,
+  "approvals": 2,
+  "human": true,
+  "mttr_s": 600.0,
+  "investigate_ms": 43.15654106903821,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 2,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.82,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.574,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED",
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_combined_mild_cpu_users_and_mild_pool_orders",
+  "detected": true,
+  "detector": 2,
+  "group": "combined",
+  "t_fault": 1791993929.6546402,
+  "alert_reason": "users.p95_latency 0.319 -> 0.749",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 415.0,
+  "detect_latency_s": 115.0,
+  "rca_ok": true,
+  "rca_conf": 0.7392318507506586,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 21.28904196433723,
+  "severity": "P3",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P3",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.739,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_disk_full_wal",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993929.7597172,
+  "alert_reason": "orders.error_rate 0.02 -> 0.216",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 400.0,
+  "detect_latency_s": 100.0,
+  "rca_ok": null,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 25.688417023047805,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_disk_full_cache_spill",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993929.82201,
+  "alert_reason": "payments.error_rate 0.02 -> 0.153",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 375.0,
+  "detect_latency_s": 75.0,
+  "rca_ok": null,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 23.84383394382894,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_threadpool_starvation",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993929.880085,
+  "alert_reason": "users.p95_latency 0.319 -> 2.85",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 425.0,
+  "detect_latency_s": 125.0,
+  "rca_ok": null,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 22.10191695485264,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_ood_dns_failure",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993929.94165,
+  "alert_reason": "orders.error_rate 0.0201 -> 0.265",
+  "time_to_action_s": null,
+  "time_to_resolution_s": 0.0,
+  "fault_to_resolution_s": 65.0,
+  "detect_latency_s": 65.0,
+  "rca_ok": null,
+  "rca_conf": 0.9266022565208405,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [],
+  "n_actions": 0,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 18.83933402132243,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 0,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": []
+ },
+ {
+  "name": "h_ood_tls_cert_expiry",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.033908,
+  "alert_reason": "payments.error_rate 0.02 -> 0.269",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 485.0,
+  "detect_latency_s": 185.0,
+  "rca_ok": null,
+  "rca_conf": 0.8532666658464372,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 25.807333062402904,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.597,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_pinned_ca_config",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.108813,
+  "alert_reason": "orders.error_rate 0.02 -> 0.25",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 370.0,
+  "detect_latency_s": 70.0,
+  "rca_ok": null,
+  "rca_conf": 0.6027923622420638,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "rollback_deployment"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 27.1443750243634,
+  "severity": "P0",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P0",
+    "conf": 0.8,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "rollback",
+    "conf": 0.603,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "HIGH",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.95,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_ood_queue_backlog",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.169247,
+  "alert_reason": "orders.p95_latency 0.322 -> 1.8",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 460.0,
+  "detect_latency_s": 160.0,
+  "rca_ok": null,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 23.52720801718533,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_slow_disk",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.2386088,
+  "alert_reason": "payments.p95_latency 0.316 -> 1.74",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 375.0,
+  "detect_latency_s": 75.0,
+  "rca_ok": null,
+  "rca_conf": 0.6941790935174994,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 23.789749946445227,
+  "severity": "P3",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P3",
+    "conf": 0.7,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.486,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_noisy_neighbour",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.335432,
+  "alert_reason": "users.p95_latency 0.322 -> 1.14",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 420.0,
+  "detect_latency_s": 120.0,
+  "rca_ok": null,
+  "rca_conf": 0.6941790935174994,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": 300.0,
+  "investigate_ms": 21.92429092247039,
+  "severity": "P3",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P3",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.486,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_ood_clock_skew",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.396254,
+  "alert_reason": "users.error_rate 0.0201 -> 0.171",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 370.0,
+  "detect_latency_s": 70.0,
+  "rca_ok": null,
+  "rca_conf": 0.38745561900026004,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 24.222875013947487,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.008,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.387,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.008,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_fd_exhaustion",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.453208,
+  "alert_reason": "orders.error_rate 0.0203 -> 0.207",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 570.0,
+  "detect_latency_s": 270.0,
+  "rca_ok": null,
+  "rca_conf": 0.7392318507506586,
+  "service_ok": true,
+  "unassisted": true,
+  "expected": "RECOVERED",
+  "final": "RECOVERED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 0,
+  "approvals": 0,
+  "human": false,
+  "mttr_s": 300.0,
+  "investigate_ms": 20.70183295290917,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": true,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.739,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "RECOVERED",
+    "conf": 0.9,
+    "ms": 0.007,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "RECOVERED"
+  ]
+ },
+ {
+  "name": "h_ood_stale_cache_schema",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.535282,
+  "alert_reason": "users.error_rate 0.0205 -> 0.113",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 370.0,
+  "detect_latency_s": 70.0,
+  "rca_ok": null,
+  "rca_conf": 0.7392318507506586,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "RECOVERED",
+  "final": "ESCALATED",
+  "handled": false,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 20.678083994425833,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.739,
+    "ms": 0.006,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_partner_rate_limit",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.629318,
+  "alert_reason": "payments.error_rate 0.0199 -> 0.11",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 525.0,
+  "detect_latency_s": 225.0,
+  "rca_ok": null,
+  "rca_conf": 0.4240045164981203,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 1,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 23.97566696163267,
+  "severity": "P1",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P1",
+    "conf": 0.75,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.297,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "HUMAN_APPROVAL",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_ood_db_lock_contention",
+  "detected": true,
+  "detector": 2,
+  "group": "ood",
+  "t_fault": 1791993930.707642,
+  "alert_reason": "orders.p95_latency 0.323 -> 1.58",
+  "time_to_action_s": 0.0,
+  "time_to_resolution_s": 300.0,
+  "fault_to_resolution_s": 370.0,
+  "detect_latency_s": 70.0,
+  "rca_ok": null,
+  "rca_conf": 0.8585460265042175,
+  "service_ok": true,
+  "unassisted": false,
+  "expected": "ESCALATED",
+  "final": "ESCALATED",
+  "handled": true,
+  "actions": [
+   "restart_service"
+  ],
+  "n_actions": 1,
+  "n_wrong": 1,
+  "approvals": 0,
+  "human": true,
+  "mttr_s": null,
+  "investigate_ms": 21.205292083323002,
+  "severity": "P2",
+  "audit_ok": true,
+  "first_action_ok": false,
+  "attempts": 1,
+  "decisions": [
+   {
+    "agent": "severity",
+    "decision": "P2",
+    "conf": 0.7,
+    "ms": 0.004,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "restart",
+    "conf": 0.859,
+    "ms": 0.005,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "risk",
+    "decision": "LOW",
+    "conf": 1.0,
+    "ms": 0.002,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "approval",
+    "decision": "AUTO_EXECUTE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "recovery",
+    "decision": "FAILED",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "escalation",
+    "decision": "CONTINUE",
+    "conf": 0.8,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   },
+   {
+    "agent": "action",
+    "decision": "no_action",
+    "conf": 0.9,
+    "ms": 0.003,
+    "engine": "laya-heuristic"
+   }
+  ],
+  "verifier": [
+   "FAILED"
+  ]
+ },
+ {
+  "name": "h_control_pure_noise_high",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_benign_deploy_orders",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_benign_config_users_and_deploy_payments",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_blip_cpu_orders",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_blip_network_latency_payments",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_blip_memory_leak_users",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_blip_memory_leak_with_deploy",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_many_benign_changes",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_two_spaced_blips_payments",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_blip_redis_down",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ },
+ {
+  "name": "h_control_pure_noise_low",
+  "detected": false,
+  "detector": 2,
+  "group": "control",
+  "control": true,
+  "expected": "NO_INCIDENT",
+  "final": "NO_INCIDENT",
+  "handled": true
+ }
+]

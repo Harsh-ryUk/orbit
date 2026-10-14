@@ -2,6 +2,10 @@
 autonomy_level: 4          # 3 = execute only with approval, 4 = auto-execute low-risk actions
 min_rca_confidence: 0.6    # below this, even low-risk actions need a human
 max_attempts: 3            # failed remediation attempts before escalation
+settle_rounds: 2           # extra look-again rounds before acting on a diagnosis that is not yet stable
+settle_wait_s: 30          # wait between looks, so slow-ramping symptoms (cpu, memory) can surface
+settle_confidence: 0.9     # a diagnosis at or above this on the first look is acted on without waiting
+unknown_prior: 2.0         # score of the "no known cause explains the evidence" hypothesis; weak evidence escalates instead of guessing
 
 actions:
   restart_service:      { risk: LOW, auto_execute: true }

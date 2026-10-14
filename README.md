@@ -37,6 +37,41 @@ PromQL for metrics/history, LogQL for logs, TraceQL for traces. Remediation runs
 bad deploy (v2.8.1 holds DB connections), config regression (tight timeout), connection leak, memory leak, Redis stop, provider outage.
 Host ports: Prometheus 19090, Loki 13100, Tempo 13200, apps 18001-18004. Tear down: `docker compose -p orbit -f infra/docker/docker-compose.yml down -v`.
 
+## Held-out evaluation (trust this more than the development numbers)
+
+Two independently authored sets, each run **once**, with the system frozen and fingerprinted before the run (`docs/evaluation-protocol.md`, reports in
+`evaluation/reports/heldout*.md`). The authors were separate agents forbidden from reading the diagnosis code; the second was told to be adversarial. Simulator
+only, same model family as the system's author, synthetic signals. Set 1 is spent as development data because I changed the system after seeing it.
+
+| first look | set 1 (81, older system) | set 2 (101, adversarial, current system) |
+|---|---|---|
+| incident detected | 70/70 | 84/84 |
+| false alarms on no-fault controls | 0/11 | 0/17 (0-18%) |
+| root cause correct | 86% (74-93%) | 82% (71-89%) |
+| handled correctly (recovered, or escalated when no safe fix) | 84% (74-91%) | 81% (71-88%) |
+| recovered, fixable scenarios | 80% | 75% (64-84%) |
+| recovered with NO human approval | 33% | 15% (9-26%) |
+| incidents with any wrong action | 21% (13-32%) | 14% (8-23%) |
+| ...of which fully autonomous (no approval) | 3/70 | 1/84 |
+
+**What I changed between the sets, and what that did and did not buy.** Re-diagnosing from fresh telemetry after a partial fix, looking again before acting on a weak
+diagnosis, an "unknown" hypothesis so weak evidence escalates, rolling-median smoothing, and two bug fixes (rolled-back changes counted as evidence; a "+0.00 s
+bottleneck" earned credit). On the *development data* these took handled from 84% to 90%, wrong-action incidents from 21% to 2%, and fixed combined faults. **On the fresh set the
+gain was much smaller: handled 81% and wrong-action incidents 14%.** That gap between 90% on data I tuned on and 81% on data I did not is the point of having held-out sets; the
+development numbers were optimistic. Set 2 is also deliberately harder (mild faults near thresholds, triple faults, config changes that mimic memory or DB faults), so the two
+columns are not a like-for-like comparison and I am not claiming an improvement from them.
+
+**What the fresh failures look like.** All 16 failures ended in escalation, none in a wrong "recovered" claim; 10 of them took no action at all (mild faults and faults that
+resemble known ones are now reported as "unknown"). Wrong actions were mostly approval-gated (11 of 12; this harness approves every request, so a human might have refused) and
+concentrated in decoys (a harmless change is rolled back before the real cause is found) and in config-change faults that look like DB or memory faults (restart tried first).
+Recovery without a human fell to 15% because the added caution lowers confidence below the policy's 60% gate, which sends most actions to a person. That is a deliberate
+safety trade, and it is the opposite of a "90% autonomous" claim.
+
+**CV claims vs this evidence.** "95%+ RCA": not supported (82-86% held-out, lower bounds 71-74%). "90%+ autonomous": not supported (15-33%). "50+ scenarios": true
+(about 200 simulator scenarios across development and two held-out sets, plus 7 fault types on the real stack), but synthetic. "70% MTTR cut": still needs the human baseline.
+A defensible line: "evaluated on two independently authored held-out sets (182 scenarios): 100% detection, 0 false alarms on 28 controls, ~82% correct handling, with safety gating
+that kept fully autonomous wrong actions to 4 of 154 incidents". Both held-out sets are now spent; any further claim needs a third, fresh set.
+
 **Real-stack results (`evaluation/reports/real.md`): 7 scenarios, one run each.** RCA correct 7/7, six recovered with telemetry-verified
 recovery in 65-130s (mean 77s), the provider outage correctly escalated, no wrong actions, 2 human approvals (rollbacks) and 1 escalation.
 That includes the decoy case (benign deploy right before a connection leak): diagnosed `database` at 85% and fixed with a restart, no wrong rollback.
@@ -76,9 +111,16 @@ Safety properties (all covered by `tests/test_orbit.py`):
 
 ## Honest status
 
-**Laya is not integrated.** `orbit/laya.py` defines the decision contract and a transparent `HeuristicLaya`
-baseline (decisions are logged as `laya-heuristic`). The real model plugs in by implementing `decide(category, payload)`.
-Its label set also needs `cache`, `cpu`, `memory` added to the hypothesis categories. No Laya-vs-LLM claim can be made yet.
+**Laya is integrated but is not better than the heuristic, and is not the default.** `orbit/laya_real.py` runs the real
+[Laya](https://github.com/NandhaKishorM/laya) (base English checkpoint, pinned revision) behind the same decision contract; select it with
+`ORBIT_LAYA=laya`. The heuristic (`orbit/laya.py`, logged as `laya-heuristic`) stays the default and the fallback. Laya is advisory only: it can raise a risk
+rating but not lower it, recovery is decided by telemetry, the attempt cap is deterministic, and policy decides what may execute (tested with a fake predictor).
+**Measured, zero-shot, 12 simulator scenarios** (`evaluation/reports/laya_vs_heuristic.md`): pipeline handled 4/12 correctly vs 12/12 for the heuristic; on a full
+remediation menu Laya scored 25% (random 20%, always-`restart` 42%) because it answers `no_action` almost every time, and six prompt variants did not change that
+(`evaluation/reports/laya_prompt_ablation.md`). The failure was safe (0 wrong actions executed; it escalated instead), but it is not useful out of the box.
+Latency on this laptop (MPS) was 120-1200 ms per decision, not the ~33 ms Laya quotes for a T4. Untested: the `laya-typed-decisions` checkpoint, fine-tuning on
+ORBIT incident data (Laya's docs report 0.36 -> 0.77 on their benchmark after fine-tuning), and a general-LLM comparison (no LLM provider is wired in).
+No Laya-vs-LLM claim can be made. Laya's own docs also say its confidence is not calibrated as shipped.
 
 Evaluation numbers are measured on the **simulator** (virtual time) and measure the pipeline, not production.
 Latest: RCA 12/12, recovered-or-correctly-escalated 12/12. **Read that with care:** the simulator's log messages and

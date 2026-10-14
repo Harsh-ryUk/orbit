@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from simulator.sim import Sim
 from .agents import detect, metrics_agent
 from .graph import Orbit
+from .laya import make_laya
 from .store import Store
 
 
@@ -65,7 +66,7 @@ def create_app(orbit=None):
             target = Sim()
             target.wait(1200)  # healthy history so baselines exist
             store = Store()    # ponytail: incidents on the simulator are demo state; in-memory so a restart is a clean slate
-        orbit = Orbit(target, store)
+        orbit = Orbit(target, store, laya=make_laya(os.environ.get("ORBIT_LAYA", "heuristic")))
     app = FastAPI(title="ORBIT", description="Observe. Reason. Act. Verify.")
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"], allow_methods=["*"], allow_headers=["*"])
     store, sim = orbit.store, orbit.target
@@ -135,7 +136,7 @@ def create_app(orbit=None):
 
     @app.get("/api/mode")
     def mode():
-        return dict(target="sim" if is_sim else "real", now=sim.now())
+        return dict(target="sim" if is_sim else "real", now=sim.now(), decision_engine=getattr(orbit.laya, "engine", "laya-heuristic"))
 
     @app.get("/api/stats")
     def stats():

@@ -27,21 +27,35 @@ def baseline(target, key):
     return median(vals) if vals else None
 
 
+def smoothed(target, window=30):
+    """Per-metric median over the last `window` seconds of history: one noisy sample must not flip a verdict
+    (what an alerting rate-window does). Falls back to the instantaneous reading when there is no history yet."""
+    now = target.now()
+    recent = [m for t, m in target.history() if t >= now - window]
+    if not recent:
+        return target.metrics()
+    return {k: median(m[k] for m in recent if k in m) for k in recent[-1]}
+
+
 def metrics_agent(target):
-    """Return anomalous (service, metric) pairs with baseline, current value and onset time."""
+    """Return anomalous (service, metric) pairs with baseline, current (smoothed) value and onset time."""
     out = []
     hist = target.history()
-    for key, cur in target.metrics().items():
+    for key, cur in smoothed(target).items():
         rule = RULES.get(key[1])
         if not rule:
             continue
         b = baseline(target, key)
         if b is None or not rule[0](cur, b):
             continue
-        onset = hist[-1][0]
+        onset, misses = hist[-1][0], 0
         for t, m in reversed(hist):
             if key in m and not rule[0](m[key], b):
-                break
+                misses += 1
+                if misses >= 3:   # tolerate one or two noisy samples inside a breach
+                    break
+                continue
+            misses = 0
             onset = t
         out.append(dict(service=key[0], metric=key[1], baseline=b, current=cur, onset=onset))
     return sorted(out, key=lambda a: a["onset"])
@@ -51,6 +65,8 @@ def deployment_agent(target, onset, window=1800):
     """Changes (deploys/config) in the `window` seconds before `onset`, with correlation strength."""
     out = []
     for c in target.changes():
+        if c.get("rolled_back"):   # already undone: it cannot be the cause of what is happening now
+            continue
         delta = onset - c["t"]
         if -60 <= delta <= window:  # a change landing just after onset is still suspicious clock skew
             out.append({**c, "delta_s": delta, "correlation": "HIGH" if delta <= 900 else "MEDIUM"})
@@ -106,7 +122,7 @@ def trace_agent(target, service, onset):
     root = next(n for n, d in c.items() if d["root"])
     root_delta = mean(c[root]["durs"]) - mean(b[root]["durs"]) if root in b else 0
     deltas = {n: mean(d["durs"]) - mean(b[n]["durs"]) for n, d in c.items() if n in b and not d["root"]}
-    bn = max(deltas, key=deltas.get) if deltas else None
+    bn = max(deltas, key=deltas.get) if deltas and max(deltas.values()) > 0.05 else None   # no span got meaningfully slower: no bottleneck
     errors = [dict(name=n, kind=d["kind"], rate=d["errs"] / len(d["durs"]), sample=d["sample"])
               for n, d in c.items() if not d["root"] and d["errs"] / len(d["durs"]) >= 0.2]
     failing = next((t for t in reversed(cur) if t["spans"][0]["err"]), None)
@@ -137,3 +153,22 @@ def detect(target, sustain=60):
         hit = next((a for a in anoms if a["metric"] == "cache_hit"), None)
         return (hit["service"] if hit else next(x for x in target.services if x != "redis")), fmt(down)
     return None
+
+
+def brief(service, trigger, anoms, changes, logs, tr, hyps=None, limit=1400):
+    """Plain-text incident summary for text decision models. Hypotheses go early so truncation (Laya's English
+    checkpoint reads 512 tokens) drops traces before it drops the diagnosis. Pass hyps=None to omit them."""
+    L = [f"Incident on {service}. Alert: {trigger}."]
+    if hyps:
+        L.append("Hypotheses: " + ", ".join(f"{h['category']} {h['confidence']:.0%}" for h in hyps[:3]) + ".")
+    if anoms:
+        L.append("Metrics: " + "; ".join(fmt(a) for a in anoms[:6]) + ".")
+    L.append("Recent changes: " + "; ".join(f"{c['kind']} {c['service']} {c['previous']} -> {c['ref']} {c['delta_s']:.0f}s before onset"
+                                            for c in changes[:3]) + "." if changes else "No recent deployments or config changes.")
+    if logs:
+        L.append("Errors: " + "; ".join(f"{g['service']} x{g['count']} {g['template']}" for g in logs[:3]) + ".")
+    if tr:
+        bn = tr["bottleneck"]
+        L.append(f"Traces: failing path {' -> '.join(tr['path']) or 'none'}; bottleneck {bn['name'] if bn else 'none'}; "
+                 f"new operations {', '.join(tr['new_ops']) or 'none'}.")
+    return " ".join(L)[:limit]

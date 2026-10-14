@@ -1,4 +1,5 @@
 """Run every scenario through ORBIT and report measured accuracy. `python -m evaluation.run`"""
+import json
 import time
 from pathlib import Path
 
@@ -9,14 +10,15 @@ from simulator.sim import Sim
 from .scenarios import SCENARIOS
 
 
-def run_one(sc, laya=None, blind=False, target=None, warm=1200, poll_max=240):
+def run_one(sc, laya=None, blind=False, target=None, warm=1200, poll_max=240, cfg=None):
     """Run one scenario. Default target is a fresh simulator; pass a RealTarget (it is reset first) for the real stack."""
     if target is not None:
         target.reset()
-    sim, store = target or Sim(), Store()
+    sim, store = target or Sim(seed=sc.seed, noise=sc.noise), Store()
     if blind:  # ablation: metrics + deployments only
         sim.logs = sim.traces = lambda *a, **k: []
     orbit = Orbit(sim, store, laya=laya)
+    orbit.policy.cfg.update(cfg or {})      # policy overrides for experiments
     sim.wait(warm)                          # healthy history for baselines
     t_fault = sim.now()
     sc.setup(sim)
@@ -26,7 +28,10 @@ def run_one(sc, laya=None, blind=False, target=None, warm=1200, poll_max=240):
         if hit:
             break
         sim.wait(5)
-    r = dict(name=sc.name, detected=bool(hit), detector=2)  # 2 = adds the component-down trigger (runs without the key used v1)
+    r = dict(name=sc.name, detected=bool(hit), detector=2, group=sc.group)  # detector 2 = adds the component-down trigger
+    if sc.control:   # no fault was injected: the correct outcome is that nothing pages
+        r.update(control=True, expected="NO_INCIDENT", final="NO_INCIDENT" if not hit else "FALSE_ALARM", handled=not hit)
+        return r
     if not hit:
         return r
     inc = orbit.open_incident(hit[0], dict(reason=hit[1]))
@@ -38,6 +43,7 @@ def run_one(sc, laya=None, blind=False, target=None, warm=1200, poll_max=240):
         inc = orbit.approve(inc["id"], by="eval-human")
     done = [a for a in inc["actions"] if a["execution_status"] != "not_started"]
     cat = (inc["rca"] or {}).get("category")
+    cats = sc.categories or ((sc.category,) if sc.category else None)
     recovered = inc["final_status"] == "RECOVERED"
     wrong = [a for a in done if a["action_type"] not in sc.fix]
     first_act = min((a["executed_at"] for a in done), default=None)
@@ -46,12 +52,18 @@ def run_one(sc, laya=None, blind=False, target=None, warm=1200, poll_max=240):
     # so these exclude any real human approval wait.
     r.update(t_fault=t_fault, alert_reason=hit[1], time_to_action_s=first_act and first_act - inc["started_at"],
              time_to_resolution_s=t_end and t_end - inc["started_at"], fault_to_resolution_s=t_end and t_end - t_fault,
-             detect_latency_s=inc["started_at"] - t_fault, rca_ok=cat == sc.category, rca_conf=(inc["rca"] or {}).get("confidence"),
-             service_ok=inc["service"] == sc.service, expected="ESCALATED" if not sc.fix else "RECOVERED",
+             detect_latency_s=inc["started_at"] - t_fault, rca_ok=None if cats is None else cat in cats, rca_conf=(inc["rca"] or {}).get("confidence"),
+             service_ok=inc["service"] == sc.service, unassisted=recovered and approvals == 0, expected="ESCALATED" if not sc.fix else "RECOVERED",
              final=inc["final_status"], handled=inc["final_status"] == ("RECOVERED" if sc.fix else "ESCALATED"),
              actions=[a["action_type"] for a in done], n_actions=len(done), n_wrong=len(wrong), approvals=approvals,
              human=bool(approvals) or inc["final_status"] == "ESCALATED", mttr_s=inc.get("mttr_s") if recovered else None,
-             investigate_ms=(time.perf_counter() - t0) * 1000, severity=inc["severity"], audit_ok=store.audit_ok())
+             investigate_ms=(time.perf_counter() - t0) * 1000, severity=inc["severity"], audit_ok=store.audit_ok(),
+             first_action_ok=bool(done) and done[0]["action_type"] in sc.fix, attempts=len(done),
+             decisions=[dict(agent=e["agent"], decision=e.get("decision"), conf=e.get("confidence"), ms=e.get("latency_ms"), engine=e.get("decision_engine"))
+                        for e in (json.loads(l)["event"] for l in store.audit_log) if e.get("incident_id") == inc["id"] and "latency_ms" in e],
+             verifier=[e["decision"] for e in (json.loads(l)["event"] for l in store.audit_log) if e.get("agent") == "verifier"],
+             hyps=[dict(category=h["category"], score=h["score"], tests=h["tests"]) for h in inc["hypotheses"]],
+             truth=sorted(cats) if cats else ([] if sc.fix else ["unknown"]))
     return r
 
 
@@ -67,6 +79,8 @@ def summarize(rs):
         "RCA accuracy": sum(r["rca_ok"] for r in det) / n,
         "handled correctly (recovered or correctly escalated)": sum(r["handled"] for r in det) / n,
         "recovery success (fixable incidents)": sum(r["final"] == "RECOVERED" for r in fixable) / max(len(fixable), 1),
+        "recovered with NO human approval (fixable incidents)": sum(bool(r.get("unassisted")) for r in fixable) / max(len(fixable), 1),
+        "recovered after a human approval (fixable incidents)": sum(r["final"] == "RECOVERED" and not r.get("unassisted") for r in fixable) / max(len(fixable), 1),
         "remediation accuracy (recovered / actions executed)": sum(r["final"] == "RECOVERED" for r in det) / max(acts, 1),
         "wrong-action rate (actions outside ground-truth fix set)": sum(r["n_wrong"] for r in det) / max(acts, 1),
         "human intervention rate": sum(r["human"] for r in det) / n,

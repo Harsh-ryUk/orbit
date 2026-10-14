@@ -21,7 +21,8 @@ def generate(anoms, changes):
     kinds = {c["kind"] for c in changes}
     cats = [c for c in CATEGORIES if c in CORE or (c == "configuration" and "config" in kinds)
             or (SIGNATURE.get(c) in metrics)]
-    return [dict(category=c, description=DESC[c], score=0.0, tests=[]) for c in cats]
+    hs = [dict(category=c, description=DESC[c], score=0.0, tests=[]) for c in cats]
+    return hs + [dict(category="unknown", description="No known cause explains the evidence", score=0.0, tests=[])]
 
 
 def _tests(cat, svc, anoms, changes):
@@ -120,8 +121,12 @@ def _extra(cat, svc, changes, logs, tr):
     return t
 
 
-def test_all(hyps, svc, anoms, changes, logs=(), traces=None):
+def test_all(hyps, svc, anoms, changes, logs=(), traces=None, unknown_prior=2.0):
     for h in hyps:
+        if h["category"] == "unknown":   # the null hypothesis: wins when no known cause accumulates more evidence than this prior
+            h["tests"] = [dict(prediction="some known cause explains the evidence", observed="prior belief that none does", weight=unknown_prior)]
+            h["score"] = unknown_prior
+            continue
         for pred, w, text in _tests(h["category"], svc, anoms, changes) + _extra(h["category"], svc, changes, logs, traces):
             h["tests"].append(dict(prediction=pred, observed=text, weight=w))
         h["score"] = sum(t["weight"] for t in h["tests"])
