@@ -1,0 +1,10 @@
+{"t": 1795621556.253033, "pid": 20261, "kind": "server_started", "server_pid": 20452, "mode": "after_collect", "target": "real"}
+{"t": 1795621556.632205, "pid": 20261, "kind": "server_stopped", "server_pid": 20452, "exit_code": 86}
+{"t": 1795621557.181581, "pid": 20261, "kind": "server_started", "server_pid": 20455, "mode": "normal", "target": "real"}
+{"t": 1795621619.5145621, "pid": 20261, "kind": "server_stopped", "server_pid": 20455, "exit_code": -9}
+{"t": 1795621620.060725, "pid": 20261, "kind": "server_started", "server_pid": 20467, "mode": "after_result", "target": "real"}
+{"t": 1795621623.531942, "pid": 20261, "kind": "server_stopped", "server_pid": 20467, "exit_code": 86}
+{"t": 1795621624.0782158, "pid": 20261, "kind": "server_started", "server_pid": 20475, "mode": "normal", "target": "real"}
+{"t": 1795621744.222222, "pid": 20261, "kind": "server_stopped", "server_pid": 20475, "exit_code": -9}
+{"t": 1795621744.75574, "pid": 20261, "kind": "server_started", "server_pid": 20740, "mode": "normal", "target": "real"}
+{"t": 1795621745.0403059, "pid": 20261, "kind": "server_stopped", "server_pid": 20740, "exit_code": -9}

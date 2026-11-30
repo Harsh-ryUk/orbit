@@ -22,7 +22,7 @@ export type Incident = {
   id: string; service: string; environment: string; severity: string | null; status: string; final_status: string | null;
   trigger: { reason: string }; started_at: number; resolved_at: number | null; mttr_s?: number; root_cause: string | null;
   root_cause_confidence: number | null; rca: Rca | null; evidence: Evidence[]; hypotheses: Hypothesis[]; actions: Action[];
-  recovery: RecoveryRow[]; timeline: { t: number; event: string }[]; approvals: { approved: boolean; by: string }[];
+  recovery: RecoveryRow[]; timeline: { t: number; event: string }[]; approvals: { approved: boolean; by: string; role?: string }[];
   escalation_reason?: string; anomalies?: Anomaly[]; log_signatures?: LogSig[]; trace_summary?: TraceSummary | null;
 };
 export type Stats = {

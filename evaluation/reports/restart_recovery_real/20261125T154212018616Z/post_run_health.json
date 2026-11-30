@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "attempts": [
+    {
+      "at": 1795622146.229408,
+      "status": {
+        "orders": 200,
+        "payments": 200,
+        "users": 200,
+        "external": 200,
+        "prometheus": 200,
+        "loki": 200,
+        "tempo": 200
+      }
+    }
+  ]
+}

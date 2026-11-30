@@ -3,7 +3,7 @@ name = "orbit"
 version = "0.1.0"
 description = "ORBIT: AI reliability control plane. Observe. Reason. Act. Verify."
 requires-python = ">=3.10"
-dependencies = ["fastapi", "uvicorn", "pydantic", "langgraph", "pyyaml", "httpx"]
+dependencies = ["fastapi", "uvicorn", "pydantic", "langgraph>=1.0,<2", "langgraph-checkpoint-sqlite>=3.1,<4", "pyyaml", "httpx"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

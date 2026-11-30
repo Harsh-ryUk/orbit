@@ -1,0 +1,4 @@
+{"t": 1796022767.563327, "pid": 16316, "kind": "apply_begin", "action": "rollback_deployment", "parameters": {"service": "orders", "target_version": "v2.8.0"}}
+{"t": 1796022767.563605, "pid": 16316, "kind": "docker_begin", "command": ["up", "-d", "--no-deps", "--force-recreate", "orders"]}
+{"t": 1796022770.124657, "pid": 16316, "kind": "docker_end", "command": ["up", "-d", "--no-deps", "--force-recreate", "orders"]}
+{"t": 1796022771.131, "pid": 16316, "kind": "apply_end", "action": "rollback_deployment", "result": {"ok": true, "detail": "rolled orders back to v2.8.0"}}

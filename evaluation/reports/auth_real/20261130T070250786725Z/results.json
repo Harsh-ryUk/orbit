@@ -1,0 +1,31 @@
+{
+  "started_at": 1796022170.7890828,
+  "checks": [
+    {
+      "name": "real telemetry detects bad deployment",
+      "passed": true,
+      "alert": [
+        "orders",
+        "orders.p95_latency 0.0974 -> 2.43"
+      ]
+    }
+  ],
+  "scenario_passed": false,
+  "data_dir": "data/auth_real/20261130T070250786725Z",
+  "source_fingerprint": {
+    "orbit/auth.py": "c8d8f59bbf1128bd13492f01b68aa4a1f282a1bd7eb45d14b2d54e85ad0952b1",
+    "orbit/api.py": "8dc65c4802ac28e55237ba94734d51e43bfb9f1df32c1889b7531559b236e2b6",
+    "orbit/graph.py": "3410c0584fcf58cd16cbde448c5586c785c474440b4e7142cdc34e07e593f7d4",
+    "orbit/store.py": "70dbbf4e32a565b034dab8aec11753ef5a866abafdd87e1e4779946e042da797",
+    "orbit/real.py": "ac0ad9f4e8dba1808e65d799a98ac8ee6eee76ad61b8e48967b2e0c970ee92ec",
+    "evaluation/auth_real.py": "88128321bd7489e74406c891d9282838835037a1bdb0ceb9c4edbc2b2fa2295a",
+    "evaluation/restart_real.py": "649b49eacc73cfdfaef8f56b9e4667d90cc95a3512f6b0c5b1243fd09c78d8cd"
+  },
+  "docker_version": "29.7.2",
+  "cleanup_ok": true,
+  "error": "TypeError: append() got multiple values for argument 'path'",
+  "finished_at": 1796022399.2833438,
+  "existing_data_unchanged": true,
+  "tested_source_unchanged": true,
+  "passed": false
+}

@@ -1,0 +1,581 @@
+{
+  "started_at": 1795621332.019076,
+  "cases": [
+    {
+      "name": "pending_approval_and_committed_result",
+      "passed": true,
+      "checks": [
+        {
+          "name": "real telemetry detected incident",
+          "passed": true,
+          "alert": [
+            "orders",
+            "orders.p95_latency 0.0974 -> 2.42"
+          ]
+        },
+        {
+          "name": "investigation checkpoint survived abrupt process exit",
+          "passed": true,
+          "checkpoint": {
+            "next": [
+              "timeline"
+            ],
+            "approval": null
+          }
+        },
+        {
+          "name": "real rollback requires human approval",
+          "passed": true,
+          "rca": {
+            "root_cause": "Recent deployment regression on orders",
+            "category": "deployment",
+            "confidence": 0.8816107896877174,
+            "supporting_evidence": [
+              "deploy v2.8.1 was 10s before onset",
+              "only orders affected",
+              "new operations in traces: ['OrderRepository.fetch_batch']"
+            ],
+            "contradicting_evidence": [],
+            "affected_services": [
+              "orders"
+            ],
+            "timeline": [
+              {
+                "t": 1795621483.7867541,
+                "event": "deploy orders v2.8.0 -> v2.8.1"
+              },
+              {
+                "t": 1795621493.746,
+                "event": "anomaly orders.db_pool 0 -> 1"
+              },
+              {
+                "t": 1795621493.746,
+                "event": "anomaly orders.p95_latency 0.0974 -> 2.42"
+              },
+              {
+                "t": 1795621503.746,
+                "event": "anomaly orders.error_rate 0 -> 0.476"
+              },
+              {
+                "t": 1795621619.395481,
+                "event": "incident detected"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pending approval survived SIGKILL without dispatch",
+          "passed": true,
+          "container": {
+            "id": "21eef33f24ecf7b538bd8fcc8acd5321918d749b78a6a04ed909a8289d69e498",
+            "started_at": "2026-11-25T15:44:44.318308087Z",
+            "running": true
+          }
+        },
+        {
+          "name": "real command result committed before graph checkpoint",
+          "passed": true
+        },
+        {
+          "name": "saved rollback result resumed to telemetry-verified recovery",
+          "passed": true,
+          "recovery": [
+            {
+              "metric": "orders.p95_latency",
+              "baseline": 0.09744158878504673,
+              "before_value": 2.425,
+              "after_value": 0.09746878046951174,
+              "threshold": "healthy",
+              "status": "RECOVERED"
+            },
+            {
+              "metric": "orders.db_pool",
+              "baseline": 0.0,
+              "before_value": 1.0,
+              "after_value": 0.125,
+              "threshold": "healthy",
+              "status": "RECOVERED"
+            },
+            {
+              "metric": "orders.error_rate",
+              "baseline": 0.0,
+              "before_value": 0.47643979057591623,
+              "after_value": 0.0,
+              "threshold": "healthy",
+              "status": "RECOVERED"
+            }
+          ]
+        },
+        {
+          "name": "one approval record after restart",
+          "passed": true
+        },
+        {
+          "name": "terminal incident is unchanged after another SIGKILL",
+          "passed": true
+        },
+        {
+          "name": "duplicate approval rejected",
+          "passed": true
+        },
+        {
+          "name": "complete audit history verifies after process restarts",
+          "passed": true
+        },
+        {
+          "name": "exactly one actual remediation dispatch",
+          "passed": true,
+          "dispatches": [
+            {
+              "t": 1795621620.098196,
+              "pid": 20467,
+              "kind": "apply_begin",
+              "action": "rollback_deployment",
+              "parameters": {
+                "service": "orders",
+                "target_version": "v2.8.0"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Docker lifecycle independently confirms one remediation",
+          "passed": true,
+          "event": "create",
+          "count": 1
+        }
+      ],
+      "started_at": 1795621332.0482292,
+      "incident_id": "INC-0001",
+      "final_status": "RECOVERED",
+      "dispatch_count": 1,
+      "docker_events": [
+        {
+          "Type": "container",
+          "Action": "create",
+          "Actor": {
+            "ID": "28a30c2245e686da4d084c81feac86f142843c8105c866e466fc9a5b51a4c42a",
+            "Attributes": {
+              "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "21eef33f24ec_orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795621620,
+          "timeNano": 1795621620286684053
+        },
+        {
+          "Type": "container",
+          "Action": "kill",
+          "Actor": {
+            "ID": "21eef33f24ecf7b538bd8fcc8acd5321918d749b78a6a04ed909a8289d69e498",
+            "Attributes": {
+              "com.docker.compose.config-hash": "ddf5288a27bd45741244c9a2ff55be2f2c2733c1d2b952a227b70b6ebd1215a1",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1",
+              "signal": "15"
+            }
+          },
+          "scope": "local",
+          "time": 1795621620,
+          "timeNano": 1795621620294613845
+        },
+        {
+          "Type": "container",
+          "Action": "stop",
+          "Actor": {
+            "ID": "21eef33f24ecf7b538bd8fcc8acd5321918d749b78a6a04ed909a8289d69e498",
+            "Attributes": {
+              "com.docker.compose.config-hash": "ddf5288a27bd45741244c9a2ff55be2f2c2733c1d2b952a227b70b6ebd1215a1",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795621622,
+          "timeNano": 1795621622398718054
+        },
+        {
+          "Type": "container",
+          "Action": "die",
+          "Actor": {
+            "ID": "21eef33f24ecf7b538bd8fcc8acd5321918d749b78a6a04ed909a8289d69e498",
+            "Attributes": {
+              "com.docker.compose.config-hash": "ddf5288a27bd45741244c9a2ff55be2f2c2733c1d2b952a227b70b6ebd1215a1",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "execDuration": "138",
+              "exitCode": "0",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795621622,
+          "timeNano": 1795621622400337721
+        },
+        {
+          "Type": "container",
+          "Action": "destroy",
+          "Actor": {
+            "ID": "21eef33f24ecf7b538bd8fcc8acd5321918d749b78a6a04ed909a8289d69e498",
+            "Attributes": {
+              "com.docker.compose.config-hash": "ddf5288a27bd45741244c9a2ff55be2f2c2733c1d2b952a227b70b6ebd1215a1",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795621622,
+          "timeNano": 1795621622413390429
+        },
+        {
+          "Type": "container",
+          "Action": "rename",
+          "Actor": {
+            "ID": "28a30c2245e686da4d084c81feac86f142843c8105c866e466fc9a5b51a4c42a",
+            "Attributes": {
+              "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1",
+              "oldName": "/21eef33f24ec_orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795621622,
+          "timeNano": 1795621622416526221
+        },
+        {
+          "Type": "container",
+          "Action": "start",
+          "Actor": {
+            "ID": "28a30c2245e686da4d084c81feac86f142843c8105c866e466fc9a5b51a4c42a",
+            "Attributes": {
+              "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795621622,
+          "timeNano": 1795621622489391471
+        }
+      ],
+      "final_container": {
+        "id": "28a30c2245e686da4d084c81feac86f142843c8105c866e466fc9a5b51a4c42a",
+        "started_at": "2026-11-25T15:47:02.450584762Z",
+        "running": true
+      },
+      "mttr_s": 187.94798588752747,
+      "cleanup_ok": true,
+      "finished_at": 1795621746.850635
+    },
+    {
+      "name": "uncertain_command_outcome",
+      "passed": true,
+      "checks": [
+        {
+          "name": "real telemetry detected incident",
+          "passed": true,
+          "alert": [
+            "orders",
+            "orders.error_rate 0 -> 0.511"
+          ]
+        },
+        {
+          "name": "crash occurred after real restart command",
+          "passed": true
+        },
+        {
+          "name": "uncertain real execution escalated instead of replayed",
+          "passed": true,
+          "reason": "execution outcome is unknown after interruption; manual reconciliation required"
+        },
+        {
+          "name": "terminal incident is unchanged after another SIGKILL",
+          "passed": true
+        },
+        {
+          "name": "duplicate approval rejected",
+          "passed": true
+        },
+        {
+          "name": "complete audit history verifies after process restarts",
+          "passed": true
+        },
+        {
+          "name": "exactly one actual remediation dispatch",
+          "passed": true,
+          "dispatches": [
+            {
+              "t": 1795622071.550386,
+              "pid": 21258,
+              "kind": "apply_begin",
+              "action": "restart_service",
+              "parameters": {
+                "service": "orders"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Docker lifecycle independently confirms one remediation",
+          "passed": true,
+          "event": "restart",
+          "count": 1
+        }
+      ],
+      "started_at": 1795621746.855894,
+      "incident_id": "INC-0001",
+      "final_status": "ESCALATED",
+      "dispatch_count": 1,
+      "docker_events": [
+        {
+          "Type": "container",
+          "Action": "kill",
+          "Actor": {
+            "ID": "9320a9c756e3d272c373c4c101a96dddbf1167cf2e76560f648ae7d757e7f409",
+            "Attributes": {
+              "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1",
+              "signal": "15"
+            }
+          },
+          "scope": "local",
+          "time": 1795622071,
+          "timeNano": 1795622071846580595
+        },
+        {
+          "Type": "container",
+          "Action": "stop",
+          "Actor": {
+            "ID": "9320a9c756e3d272c373c4c101a96dddbf1167cf2e76560f648ae7d757e7f409",
+            "Attributes": {
+              "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795622072,
+          "timeNano": 1795622072149248054
+        },
+        {
+          "Type": "container",
+          "Action": "die",
+          "Actor": {
+            "ID": "9320a9c756e3d272c373c4c101a96dddbf1167cf2e76560f648ae7d757e7f409",
+            "Attributes": {
+              "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "execDuration": "324",
+              "exitCode": "0",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795622072,
+          "timeNano": 1795622072152136554
+        },
+        {
+          "Type": "container",
+          "Action": "start",
+          "Actor": {
+            "ID": "9320a9c756e3d272c373c4c101a96dddbf1167cf2e76560f648ae7d757e7f409",
+            "Attributes": {
+              "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795622072,
+          "timeNano": 1795622072232443095
+        },
+        {
+          "Type": "container",
+          "Action": "restart",
+          "Actor": {
+            "ID": "9320a9c756e3d272c373c4c101a96dddbf1167cf2e76560f648ae7d757e7f409",
+            "Attributes": {
+              "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit",
+              "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": ":18001",
+              "image": "orbit-orders",
+              "name": "orbit-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1795622072,
+          "timeNano": 1795622072232521929
+        }
+      ],
+      "final_container": {
+        "id": "9320a9c756e3d272c373c4c101a96dddbf1167cf2e76560f648ae7d757e7f409",
+        "started_at": "2026-11-25T15:54:32.17286347Z",
+        "running": true
+      },
+      "mttr_s": null,
+      "cleanup_ok": true,
+      "finished_at": 1795622076.7618308
+    }
+  ],
+  "data_dir": "data/restart_recovery/20261125T154212018616Z",
+  "docker_version": "29.7.2",
+  "versions": {
+    "langgraph": "1.2.13",
+    "langgraph-checkpoint-sqlite": "3.1.3"
+  },
+  "source_fingerprint": {
+    "orbit/graph.py": "a303f897c932e6983d991aba5e4ff5874a1ea91a167e5124e787f346a71ac8fa",
+    "orbit/store.py": "70dbbf4e32a565b034dab8aec11753ef5a866abafdd87e1e4779946e042da797",
+    "orbit/api.py": "aabe76cdd204ab74c8cdd17f6f2d8876b87ab7076ed8819e27b0a1edf65c09b6",
+    "orbit/real.py": "ac0ad9f4e8dba1808e65d799a98ac8ee6eee76ad61b8e48967b2e0c970ee92ec",
+    "evaluation/restart_real.py": "4ab9114c130222ff9948cf65d64a01cc3e11a20a2ee5dcabf43718767b534526"
+  },
+  "finished_at": 1795622076.7618492,
+  "existing_data_unchanged": true,
+  "passed": true
+}

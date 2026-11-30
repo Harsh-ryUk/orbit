@@ -1,0 +1,27 @@
+{
+  "observed_at": "2026-11-30T07:15:18.452703+00:00",
+  "services": {
+    "external": "running",
+    "grafana": "running",
+    "loadgen": "running",
+    "loki": "running",
+    "orders": "running",
+    "otel-collector": "running",
+    "payments": "running",
+    "postgres": "running",
+    "prometheus": "running",
+    "redis": "running",
+    "tempo": "running",
+    "users": "running"
+  },
+  "health_http_status": {
+    "orders": 200,
+    "payments": 200,
+    "users": 200,
+    "external": 200,
+    "prometheus": 200,
+    "loki": 503,
+    "tempo": 503,
+    "grafana": 200
+  }
+}

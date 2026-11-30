@@ -1,0 +1,860 @@
+{
+  "started_at": 1796022414.7688,
+  "checks": [
+    {
+      "name": "real telemetry detects bad deployment",
+      "passed": true,
+      "alert": [
+        "orders",
+        "orders.p95_latency 0.0974 -> 2.42"
+      ]
+    },
+    {
+      "name": "viewer signs in with correct permissions",
+      "passed": true
+    },
+    {
+      "name": "viewer session cookie is HttpOnly and SameSite strict",
+      "passed": true
+    },
+    {
+      "name": "operator signs in with correct permissions",
+      "passed": true
+    },
+    {
+      "name": "operator session cookie is HttpOnly and SameSite strict",
+      "passed": true
+    },
+    {
+      "name": "approver signs in with correct permissions",
+      "passed": true
+    },
+    {
+      "name": "approver session cookie is HttpOnly and SameSite strict",
+      "passed": true
+    },
+    {
+      "name": "incorrect password denied",
+      "passed": true
+    },
+    {
+      "name": "anonymous incident read denied",
+      "passed": true
+    },
+    {
+      "name": "operator investigates to policy-gated real rollback",
+      "passed": true
+    },
+    {
+      "name": "viewer can read pending incident",
+      "passed": true
+    },
+    {
+      "name": "operator can read pending incident",
+      "passed": true
+    },
+    {
+      "name": "approver can read pending incident",
+      "passed": true
+    },
+    {
+      "name": "anonymous cannot approve",
+      "passed": true,
+      "status": 401,
+      "expected": 401,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "anonymous cannot reject",
+      "passed": true,
+      "status": 401,
+      "expected": 401,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "viewer cannot approve",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "viewer cannot reject",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "operator cannot approve",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "operator cannot reject",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "viewer cannot resume investigation",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "approver cannot operate investigation",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "approver cannot write without CSRF",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "untrusted origin cannot approve",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "client cannot forge approval actor",
+      "passed": true,
+      "status": 422,
+      "expected": 422,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "stale action cannot be approved",
+      "passed": true,
+      "status": 409,
+      "expected": 409,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "pending approval and checkpoint survive API restart",
+      "passed": true
+    },
+    {
+      "name": "viewer session survives API restart",
+      "passed": true
+    },
+    {
+      "name": "operator session survives API restart",
+      "passed": true
+    },
+    {
+      "name": "approver session survives API restart",
+      "passed": true
+    },
+    {
+      "name": "viewer cannot approve after restart",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "viewer cannot reject after restart",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "operator cannot approve after restart",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "operator cannot reject after restart",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "role downgrade takes effect on existing session",
+      "passed": true,
+      "status": 403,
+      "expected": 403,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "d881516058e13e2a35cba81e219d66ca413780a16e4637e16df5158430a3ae74",
+        "audit_sha256": "fa9927a472872685a900b72c26affac936603c694149edeccc7b6b6f749700a4",
+        "dispatches": 0,
+        "container": {
+          "id": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+          "started_at": "2026-11-30T07:09:27.50000542Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "authorized rejection escalates without executing remediation",
+      "passed": true
+    },
+    {
+      "name": "second real rollback also requires approval",
+      "passed": true
+    },
+    {
+      "name": "authorized approval reaches telemetry-verified recovery",
+      "passed": true,
+      "recovery": [
+        {
+          "metric": "orders.p95_latency",
+          "baseline": 0.09746478873239436,
+          "before_value": 2.425,
+          "after_value": 0.09748729086229085,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        },
+        {
+          "metric": "orders.db_pool",
+          "baseline": 0.0,
+          "before_value": 1.0,
+          "after_value": 0.0,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        },
+        {
+          "metric": "orders.error_rate",
+          "baseline": 0.0,
+          "before_value": 0.4530386740331492,
+          "after_value": 0.0,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        }
+      ]
+    },
+    {
+      "name": "duplicate approval cannot execute again",
+      "passed": true,
+      "status": 409,
+      "expected": 409,
+      "unchanged": true,
+      "before": {
+        "database_sha256": "1f36f62b7cb49ad835f47b8327f5426708f2c1707dfe6fac7286afffdc09e387",
+        "audit_sha256": "3de9439f95a7587589e33c984a660fb7595c400b3b956d05e817515d34892d18",
+        "dispatches": 1,
+        "container": {
+          "id": "e7edfb5e61f80a57d638edb01a9c28cf330a707f7ad3ef5ca4548dc801c806d5",
+          "started_at": "2026-11-30T07:12:50.065241042Z",
+          "running": true
+        }
+      },
+      "after": {
+        "database_sha256": "1f36f62b7cb49ad835f47b8327f5426708f2c1707dfe6fac7286afffdc09e387",
+        "audit_sha256": "3de9439f95a7587589e33c984a660fb7595c400b3b956d05e817515d34892d18",
+        "dispatches": 1,
+        "container": {
+          "id": "e7edfb5e61f80a57d638edb01a9c28cf330a707f7ad3ef5ca4548dc801c806d5",
+          "started_at": "2026-11-30T07:12:50.065241042Z",
+          "running": true
+        }
+      }
+    },
+    {
+      "name": "exactly one successful real remediation dispatch",
+      "passed": true
+    },
+    {
+      "name": "Docker independently confirms exactly one rollback",
+      "passed": true,
+      "create_count": 1
+    },
+    {
+      "name": "audit records verified approver identity for both decisions",
+      "passed": true,
+      "audit": [
+        {
+          "ts": 1796022704.6593668,
+          "event_id": "INC-0001:A1:approval",
+          "incident_id": "INC-0001",
+          "agent": "human",
+          "decision": "rejected",
+          "approved_by": "real-approver",
+          "actor_role": "approver",
+          "action_id": "A1"
+        },
+        {
+          "ts": 1796022767.561789,
+          "event_id": "INC-0002:A1:approval",
+          "incident_id": "INC-0002",
+          "agent": "human",
+          "decision": "approved",
+          "approved_by": "real-approver",
+          "actor_role": "approver",
+          "action_id": "A1"
+        }
+      ]
+    },
+    {
+      "name": "complete audit hash chain verifies",
+      "passed": true
+    },
+    {
+      "name": "logout revokes session",
+      "passed": true
+    }
+  ],
+  "scenario_passed": true,
+  "data_dir": "data/auth_real/20261130T070654767362Z",
+  "source_fingerprint": {
+    "orbit/auth.py": "c8d8f59bbf1128bd13492f01b68aa4a1f282a1bd7eb45d14b2d54e85ad0952b1",
+    "orbit/api.py": "8dc65c4802ac28e55237ba94734d51e43bfb9f1df32c1889b7531559b236e2b6",
+    "orbit/graph.py": "3410c0584fcf58cd16cbde448c5586c785c474440b4e7142cdc34e07e593f7d4",
+    "orbit/store.py": "70dbbf4e32a565b034dab8aec11753ef5a866abafdd87e1e4779946e042da797",
+    "orbit/real.py": "ac0ad9f4e8dba1808e65d799a98ac8ee6eee76ad61b8e48967b2e0c970ee92ec",
+    "evaluation/auth_real.py": "5611da11782ad2ce2c1fb40ad7e3e86e9889f65f48892b379f311e0f92c7e57e",
+    "evaluation/restart_real.py": "649b49eacc73cfdfaef8f56b9e4667d90cc95a3512f6b0c5b1243fd09c78d8cd"
+  },
+  "docker_version": "29.7.2",
+  "rejected_incident_id": "INC-0001",
+  "approved_incident_id": "INC-0002",
+  "docker_events": [
+    {
+      "Type": "container",
+      "Action": "create",
+      "Actor": {
+        "ID": "e7edfb5e61f80a57d638edb01a9c28cf330a707f7ad3ef5ca4548dc801c806d5",
+        "Attributes": {
+          "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "orbit",
+          "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+          "com.docker.compose.replace": "orders-1",
+          "com.docker.compose.service": "orders",
+          "com.docker.compose.version": "5.4.0",
+          "desktop.docker.io/ports.scheme": "v2",
+          "desktop.docker.io/ports/8000/tcp": ":18001",
+          "image": "orbit-orders",
+          "name": "1b8ad1f8982a_orbit-orders-1"
+        }
+      },
+      "scope": "local",
+      "time": 1796022767,
+      "timeNano": 1796022767810527305
+    },
+    {
+      "Type": "container",
+      "Action": "kill",
+      "Actor": {
+        "ID": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+        "Attributes": {
+          "com.docker.compose.config-hash": "ddf5288a27bd45741244c9a2ff55be2f2c2733c1d2b952a227b70b6ebd1215a1",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "orbit",
+          "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+          "com.docker.compose.replace": "orders-1",
+          "com.docker.compose.service": "orders",
+          "com.docker.compose.version": "5.4.0",
+          "desktop.docker.io/ports.scheme": "v2",
+          "desktop.docker.io/ports/8000/tcp": ":18001",
+          "image": "orbit-orders",
+          "name": "orbit-orders-1",
+          "signal": "15"
+        }
+      },
+      "scope": "local",
+      "time": 1796022767,
+      "timeNano": 1796022767825226680
+    },
+    {
+      "Type": "container",
+      "Action": "stop",
+      "Actor": {
+        "ID": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+        "Attributes": {
+          "com.docker.compose.config-hash": "ddf5288a27bd45741244c9a2ff55be2f2c2733c1d2b952a227b70b6ebd1215a1",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "orbit",
+          "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+          "com.docker.compose.replace": "orders-1",
+          "com.docker.compose.service": "orders",
+          "com.docker.compose.version": "5.4.0",
+          "desktop.docker.io/ports.scheme": "v2",
+          "desktop.docker.io/ports/8000/tcp": ":18001",
+          "image": "orbit-orders",
+          "name": "orbit-orders-1"
+        }
+      },
+      "scope": "local",
+      "time": 1796022770,
+      "timeNano": 1796022770000569833
+    },
+    {
+      "Type": "container",
+      "Action": "die",
+      "Actor": {
+        "ID": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+        "Attributes": {
+          "com.docker.compose.config-hash": "ddf5288a27bd45741244c9a2ff55be2f2c2733c1d2b952a227b70b6ebd1215a1",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "orbit",
+          "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+          "com.docker.compose.replace": "orders-1",
+          "com.docker.compose.service": "orders",
+          "com.docker.compose.version": "5.4.0",
+          "desktop.docker.io/ports.scheme": "v2",
+          "desktop.docker.io/ports/8000/tcp": ":18001",
+          "execDuration": "202",
+          "exitCode": "0",
+          "image": "orbit-orders",
+          "name": "orbit-orders-1"
+        }
+      },
+      "scope": "local",
+      "time": 1796022770,
+      "timeNano": 1796022770002378875
+    },
+    {
+      "Type": "container",
+      "Action": "destroy",
+      "Actor": {
+        "ID": "1b8ad1f8982a9e7946d2ff248f01b68fafb22b4a4a233ba7a7e1778fc9a6a36d",
+        "Attributes": {
+          "com.docker.compose.config-hash": "ddf5288a27bd45741244c9a2ff55be2f2c2733c1d2b952a227b70b6ebd1215a1",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "orbit",
+          "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+          "com.docker.compose.replace": "orders-1",
+          "com.docker.compose.service": "orders",
+          "com.docker.compose.version": "5.4.0",
+          "desktop.docker.io/ports.scheme": "v2",
+          "desktop.docker.io/ports/8000/tcp": ":18001",
+          "image": "orbit-orders",
+          "name": "orbit-orders-1"
+        }
+      },
+      "scope": "local",
+      "time": 1796022770,
+      "timeNano": 1796022770022513583
+    },
+    {
+      "Type": "container",
+      "Action": "rename",
+      "Actor": {
+        "ID": "e7edfb5e61f80a57d638edb01a9c28cf330a707f7ad3ef5ca4548dc801c806d5",
+        "Attributes": {
+          "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "orbit",
+          "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+          "com.docker.compose.replace": "orders-1",
+          "com.docker.compose.service": "orders",
+          "com.docker.compose.version": "5.4.0",
+          "desktop.docker.io/ports.scheme": "v2",
+          "desktop.docker.io/ports/8000/tcp": ":18001",
+          "image": "orbit-orders",
+          "name": "orbit-orders-1",
+          "oldName": "/1b8ad1f8982a_orbit-orders-1"
+        }
+      },
+      "scope": "local",
+      "time": 1796022770,
+      "timeNano": 1796022770027505125
+    },
+    {
+      "Type": "container",
+      "Action": "start",
+      "Actor": {
+        "ID": "e7edfb5e61f80a57d638edb01a9c28cf330a707f7ad3ef5ca4548dc801c806d5",
+        "Attributes": {
+          "com.docker.compose.config-hash": "e3671ef6932066125178903066b139165268e2d7dd3487d48113dd9549bd547d",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:bc7c4e75fdc3e4da78a2210fd839bebc49e342877760c97c9d9b44591afdb6a1",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "orbit",
+          "com.docker.compose.project.config_files": "/Users/aaa/orbit/infra/docker/docker-compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/aaa/orbit/infra/docker",
+          "com.docker.compose.replace": "orders-1",
+          "com.docker.compose.service": "orders",
+          "com.docker.compose.version": "5.4.0",
+          "desktop.docker.io/ports.scheme": "v2",
+          "desktop.docker.io/ports/8000/tcp": ":18001",
+          "image": "orbit-orders",
+          "name": "orbit-orders-1"
+        }
+      },
+      "scope": "local",
+      "time": 1796022770,
+      "timeNano": 1796022770103180042
+    }
+  ],
+  "final_status": "RECOVERED",
+  "dispatch_count": 1,
+  "cleanup_ok": true,
+  "finished_at": 1796022893.821024,
+  "existing_data_unchanged": true,
+  "tested_source_unchanged": true,
+  "passed": true
+}

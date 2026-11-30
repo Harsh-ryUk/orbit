@@ -1,0 +1,153 @@
+name: ORBIT CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbit-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  ORBIT_TARGET: sim
+  ORBIT_LAYA: heuristic
+  ORBIT_AUTH_DB: data/ci-auth.db
+  PYTHONUNBUFFERED: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  python:
+    name: Python regression (${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install project and test dependencies
+        id: install
+        run: python -m pip install -e '.[dev]'
+      - name: Authentication and role-based approvals
+        run: python -m pytest -q tests/test_auth.py --junitxml=artifacts/auth.xml
+      - name: Persistence, audit and restart recovery
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m pytest -q tests/test_store.py tests/test_checkpoint_recovery.py --junitxml=artifacts/recovery.xml
+      - name: Remaining regression tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: >-
+          python -m pytest -q
+          --ignore=tests/test_auth.py --ignore=tests/test_store.py
+          --ignore=tests/test_checkpoint_recovery.py
+          --junitxml=artifacts/regression.xml
+      - name: Save test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: python-${{ matrix.python }}-results
+          path: artifacts/*.xml
+          if-no-files-found: warn
+          retention-days: 7
+
+  docker:
+    name: Real Docker (${{ matrix.suite }})
+    needs: python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [auth_real, restart_real]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install project
+        run: python -m pip install -e '.[dev]'
+      - name: Build and start ORBIT reference stack
+        run: docker compose -p orbit -f infra/docker/docker-compose.yml up -d --build --wait --wait-timeout 120
+      - name: Wait for application and telemetry readiness
+        run: |
+          python - <<'PY'
+          import time
+          import httpx
+
+          endpoints = {
+              "orders": "http://127.0.0.1:18001/health",
+              "payments": "http://127.0.0.1:18002/health",
+              "users": "http://127.0.0.1:18003/health",
+              "external": "http://127.0.0.1:18004/health",
+              "prometheus": "http://127.0.0.1:19090/-/ready",
+              "loki": "http://127.0.0.1:13100/ready",
+              "tempo": "http://127.0.0.1:13200/ready",
+              "grafana": "http://127.0.0.1:13000/api/health",
+          }
+          deadline = time.monotonic() + 120
+          with httpx.Client(timeout=3) as client:
+              while True:
+                  statuses = {}
+                  for service, url in endpoints.items():
+                      try:
+                          statuses[service] = client.get(url).status_code
+                      except httpx.HTTPError:
+                          statuses[service] = "unreachable"
+                  print(statuses, flush=True)
+                  if all(status == 200 for status in statuses.values()):
+                      break
+                  if time.monotonic() >= deadline:
+                      raise SystemExit("ORBIT stack did not become ready")
+                  time.sleep(5)
+          PY
+      - name: Run real authentication or restart recovery checks
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: python -m "evaluation.$SUITE" --report-root "artifacts/$SUITE"
+      - name: Collect Docker diagnostics
+        if: ${{ always() }}
+        run: |
+          mkdir -p artifacts
+          docker compose -p orbit -f infra/docker/docker-compose.yml ps --all > artifacts/compose-ps.txt
+          docker compose -p orbit -f infra/docker/docker-compose.yml logs --no-color --tail 250 > artifacts/compose.log 2>&1
+      - name: Remove CI reference stack
+        if: ${{ always() }}
+        run: docker compose -p orbit -f infra/docker/docker-compose.yml down --volumes --remove-orphans
+      - name: Save live reports and Docker diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: docker-${{ matrix.suite }}-results
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 7
+
+  required:
+    name: ORBIT CI passed
+    if: ${{ always() }}
+    needs: [python, docker]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require all regression and real-stack jobs to pass
+        env:
+          PYTHON_RESULT: ${{ needs.python.result }}
+          DOCKER_RESULT: ${{ needs.docker.result }}
+        run: |
+          test "$PYTHON_RESULT" = success
+          test "$DOCKER_RESULT" = success
