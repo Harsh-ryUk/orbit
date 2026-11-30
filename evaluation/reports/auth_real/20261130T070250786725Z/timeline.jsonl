@@ -1,0 +1,3 @@
+{"t": 1796022324.732994, "pid": 15753, "kind": "fault_injected", "fault": "bad_deploy", "service": "orders"}
+{"t": 1796022395.869302, "pid": 15753, "kind": "server_started", "server_pid": 16070, "mode": "normal", "target": "real"}
+{"t": 1796022395.981208, "pid": 15753, "kind": "server_stopped", "server_pid": 16070, "exit_code": -9}

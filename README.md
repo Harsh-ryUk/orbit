@@ -11,11 +11,25 @@ Status: **milestone 3 — the same pipeline now runs against a real OpenTelemetr
 uv venv --python 3.12 && uv pip install -e ".[dev]"
 .venv/bin/python -m pytest              # behavior tests
 .venv/bin/python -m evaluation.run      # 12 fault scenarios -> evaluation/reports/latest.md
+.venv/bin/python -m orbit.auth add-user Harsh-ryUk --role admin  # once: choose a password at the prompts
 .venv/bin/uvicorn orbit.api:app         # API; docs at /docs
 ```
 
-Demo over the API: `POST /api/sim/inject {"name":"bad_deploy","delay":228}` → `POST /api/sim/advance {"seconds":300}`
-→ `POST /api/detect` (investigates; stops at `AWAITING_APPROVAL`) → `POST /api/incidents/{id}/remediation/approve {"by":"you"}`.
+Open the dashboard and sign in with the local account you created. There are no default accounts or passwords.
+See [authentication and account setup](docs/authentication.md) for roles, API sessions, and account management.
+
+Authenticated API demo: `POST /api/sim/inject {"name":"bad_deploy","delay":228}` → `POST /api/sim/advance {"seconds":300}`
+→ `POST /api/detect` (investigates; stops at `AWAITING_APPROVAL`) →
+`POST /api/incidents/{id}/remediation/approve {"approved":true,"action_id":"A1"}`.
+API requests use the session cookie from `/api/auth/login`; writes also require its returned `csrf_token` in `X-CSRF-Token`.
+Use the actual proposed action ID. The approval actor is taken from the signed-in user; request bodies cannot supply a `by` or `role`.
+
+## CI checks
+
+[ORBIT CI](.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatch. Python 3.10 and 3.12 jobs check authentication,
+the approval/rejection role matrix, durable storage, audit integrity and checkpoint recovery. Separate Docker jobs run the live
+authentication/approval and restart/replay suites against fresh reference stacks. Reports and Docker diagnostics are retained as artifacts.
+See [CI setup and troubleshooting](docs/ci.md) for local commands and the `ORBIT CI passed` check to require before merging.
 
 ## Real stack (docker compose)
 
@@ -23,6 +37,14 @@ Demo over the API: `POST /api/sim/inject {"name":"bad_deploy","delay":228}` → 
 docker compose -p orbit -f infra/docker/docker-compose.yml up -d --build   # ~1 min first time
 .venv/bin/python -m evaluation.real bad_deploy redis_down                  # real-time scenarios, writes evaluation/reports/real.md
 ```
+
+Opt-in real restart/replay test: `.venv/bin/python -m evaluation.restart_real` (about 10-15 minutes with the stack already running).
+It injects faults into the local `orbit` reference applications, kills isolated HTTP API processes at checkpoint/execution boundaries,
+checks pending approvals and command dispatch counts against Docker events, and restores healthy applications after each case.
+Each run uses new files under `data/restart_recovery/`; timestamped results and raw dispatch evidence are saved under
+`evaluation/reports/restart_recovery_real/`. The existing real incident database, audit file, and operations-state file are fingerprinted
+before and after the run and must remain unchanged. This is a targeted restart regression, not a fresh accuracy benchmark.
+Recorded run: [real Docker restart recovery, 20/20 checks across two scenarios](evaluation/reports/restart_recovery_real/20261125T154212018616Z/report.md).
 
 ```
 loadgen -> orders -> payments -> external (mock provider)      all emit OTLP (traces, metrics, logs)
@@ -93,7 +115,11 @@ Laya and policy decisions, recovery verification, agent trace, hash-chained audi
 baseline vs ORBIT once sessions exist). The UI polls every few seconds; there is no websocket push. In simulator mode incidents are in memory and
 reset when the API restarts. Verified: production build, typecheck, lint, the full inject-detect-approve-recover flow on the simulator, phone
 width (375px, no horizontal overflow), and the API in `ORBIT_TARGET=real` against the live stack: health and stats, simulator controls refused, and one real memory-leak incident run through the API (detected, RCA `memory` 98%, auto-restart, recovery verified in 64s, real metric series and audit trail returned). The browser UI itself was only exercised against the simulator.
-Not built: authentication (the approve button is unauthenticated, so do not expose the API beyond localhost), live voice, real-time push.
+Authentication: local password login, persistent eight-hour sessions, viewer/operator/approver/admin permissions, CSRF protection, and
+server-attributed approvals are implemented. Browser verification covered sign-in, session reload, sign-out, disabled viewer approval
+controls, and an admin-approved simulator rollback with identity and role recorded in the audit log. Use HTTPS with secure cookies for
+deployment outside local development; configuration is described in [the authentication guide](docs/authentication.md).
+Not built: SSO/OIDC, MFA, live voice, real-time push.
 
 ## Pipeline (LangGraph, `orbit/graph.py`)
 
@@ -108,6 +134,38 @@ Safety properties (all covered by `tests/test_orbit.py`):
 - Max 3 attempts, then escalate. Rejected approval = nothing executes.
 - Hash-chained audit log with secret redaction (`orbit/store.py`).
 - Historical incidents are evidence (a small score nudge), never instructions.
+
+File-backed storage commits incident creation, updates, and incident memory before returning. On restart it restores and validates the
+entire audit history, so the audit API includes events from earlier processes and new events extend the existing chain. Audit appends
+are flushed and synced before being added to the in-memory history. A malformed, truncated, or broken chain is rejected without modifying
+the file; restore a verified copy before reopening the store. A failed audit write also blocks further appends until the store is reopened
+and the file validated. A complete final JSON record without a trailing newline is accepted and safely extended.
+
+File-backed stores also use LangGraph's SQLite checkpointer, in the **same database** as incidents, through a separate connection.
+Graph invocations use `durability="sync"` so a completed step is checkpointed before the next step starts. The real target uses
+`data/orbit_real.db` (incidents, memory, checkpoints) and `data/audit_real.jsonl`. The default simulator still uses an in-memory store and
+`MemorySaver`; restarting the simulator intentionally resets its target and incident state.
+
+After restarting the API with the same real target and database:
+
+- `POST /api/incidents/{id}/resume` continues the latest saved workflow; `/investigate` has the same start-or-resume behavior.
+- A pending human approval stays paused. Use the existing `POST /api/incidents/{id}/remediation/approve` with
+  `{"action_id":"A1","approved":true}` (or `false`) as an authenticated approver/admin to record the decision and continue.
+  Use the current pending action's ID and include the session's CSRF header. A decision saved before a crash is retained and cannot
+  be replaced by a different decision; `/resume` continues it.
+- Completed incidents return their saved result. A legacy in-progress incident without a checkpoint returns HTTP 409 for manual review,
+  rather than starting over. Resumption is requested explicitly; startup does not dispatch remediation.
+
+Remediation records include an execution marker committed **before** command dispatch. If execution finished and its result was saved but
+the graph checkpoint was not, resumption reuses the result. If a crash leaves the execution outcome unknown, ORBIT marks it `unknown` and
+escalates for manual reconciliation instead of dispatching it again. This avoids blind retries; it does not claim exactly-once execution
+across external systems. Partial investigation nodes can rerun from their last checkpoint. Saved approval/action receipts prevent duplicate
+approvals and action dispatch, and recovery records retain their original resolution time.
+
+Run one ORBIT process/writer per audit file; starts, resumes, and approvals are serialized within that runtime. SQLite writes, graph
+checkpoints, and JSONL audit appends remain separate transactions. The API closes its owned database connections on shutdown; custom
+integrations should call `Orbit.close()` when finished. Storage regressions are covered by `tests/test_store.py`; checkpoint recovery,
+approval recovery, execution crash windows, and an abrupt process exit are covered by `tests/test_checkpoint_recovery.py`.
 
 ## Honest status
 
@@ -140,7 +198,8 @@ degrades to metrics-only instead of failing (tested).
 | Prometheus/Loki/Tempo/OTel stack, Docker Compose | **done** (`infra/docker`, `orbit/real.py`); 7 real scenarios run once each |
 | Qdrant RAG | runbooks are front-matter markdown; memory is Jaccard over symptoms (swap point marked) |
 | PostgreSQL / Redis | SQLite |
-| Authentication / multi-user approvals, websocket push | not started (the dashboard is localhost-only) |
+| Authentication / role-based approvals | local users, persistent sessions, CSRF, role gates and server-attributed decisions implemented |
+| Websocket push | not started |
 | LiveKit voice | Phase 2 |
 | Rollback-on-failed-remediation (undo) | no current tool has a meaningful undo; failed actions are left in place and replanned |
 | `hypotheses/{id}/test`, `remediation/execute` endpoints | tests run during investigation; `approve` is the execution trigger |

@@ -1,12 +1,10 @@
 import json
 
 import pytest
-from fastapi.testclient import TestClient
 
 from evaluation.scenarios import SCENARIOS
 from orbit import tools
 from orbit.agents import detect
-from orbit.api import create_app
 from orbit.graph import Orbit
 from orbit.policy import Policy
 from orbit.store import Store
@@ -109,18 +107,18 @@ def test_secrets_are_redacted_in_audit():
     assert not any(x in s.audit_log[0] for x in ("sk-123", "abc", "hunter2")) and s.audit_ok()
 
 
-def test_api_flow():
+def test_api_flow(client_factory):
     sim = Sim()
     sim.wait(1200)
-    c = TestClient(create_app(Orbit(sim, Store())))
+    c = client_factory(Orbit(sim, Store()))
     c.post("/api/sim/inject", json=dict(name="bad_deploy", service="orders", delay=60))
     assert c.post("/api/detect").json()["detected"] is False
     c.post("/api/sim/advance", json=dict(seconds=150))
     inc = c.post("/api/detect").json()["incident"]
     assert inc["status"] == "AWAITING_APPROVAL"
     assert c.get(f"/api/incidents/{inc['id']}/hypotheses").json()[0]["category"] == "deployment"
-    assert c.post(f"/api/incidents/{inc['id']}/remediation/approve", json=dict(by="dev")).json()["final_status"] == "RECOVERED"
-    assert c.post(f"/api/incidents/{inc['id']}/remediation/approve", json=dict(by="dev")).status_code == 409
+    assert c.post(f"/api/incidents/{inc['id']}/remediation/approve", json=dict(approved=True, action_id="A1")).json()["final_status"] == "RECOVERED"
+    assert c.post(f"/api/incidents/{inc['id']}/remediation/approve", json=dict(approved=True, action_id="A1")).status_code == 409
     assert c.get("/api/audit/verify").json()["chain_ok"]
 
 

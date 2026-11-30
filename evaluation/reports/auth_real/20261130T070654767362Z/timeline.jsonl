@@ -1,0 +1,5 @@
+{"t": 1796022568.57374, "pid": 16109, "kind": "fault_injected", "fault": "bad_deploy", "service": "orders"}
+{"t": 1796022639.643349, "pid": 16109, "kind": "server_started", "server_pid": 16276, "mode": "normal", "target": "real"}
+{"t": 1796022703.539126, "pid": 16109, "kind": "server_stopped", "server_pid": 16276, "exit_code": -9}
+{"t": 1796022704.3302011, "pid": 16109, "kind": "server_started", "server_pid": 16316, "mode": "normal", "target": "real"}
+{"t": 1796022892.02277, "pid": 16109, "kind": "server_stopped", "server_pid": 16316, "exit_code": -9}

@@ -9,6 +9,7 @@ import { Spark } from "@/components/chart";
 import { EvidenceGraph } from "@/components/evidence-graph";
 import { AgentTrace } from "@/components/agent-trace";
 import { Stepper } from "@/components/stepper";
+import { useAuth } from "@/components/auth";
 
 const TABS = ["Overview", "Hypotheses", "Evidence", "Telemetry", "Remediation", "Agent trace", "Audit"] as const;
 type Tab = (typeof TABS)[number];
@@ -69,12 +70,14 @@ function Outcome({ tone, children }: { tone: Tone; children: React.ReactNode }) 
 }
 
 function ApprovalBanner({ id, action, onDone }: { id: string; action: Action; onDone: () => void }) {
+  const user = useAuth();
+  const canApprove = user.permissions.includes("approve");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   async function decide(approved: boolean) {
     setBusy(true);
     setErr(null);
-    try { await api(`/api/incidents/${id}/remediation/approve`, { by: "dashboard", approved }); onDone(); }
+    try { await api(`/api/incidents/${id}/remediation/approve`, { approved, action_id: action.id }); onDone(); }
     catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
     finally { setBusy(false); }
   }
@@ -88,10 +91,11 @@ function ApprovalBanner({ id, action, onDone }: { id: string; action: Action; on
           <p className="mt-1 text-[12px] text-muted">Laya proposed <b>{action.laya.label}</b> at {pct(action.laya.confidence)} confidence. {action.policy.reasons.join("; ")}</p>
         </div>
         <div className="flex gap-2">
-          <button disabled={busy} onClick={() => decide(false)} className="rounded-md border border-border bg-surface px-4 py-2 text-[13px] hover:border-bad disabled:opacity-50">Reject</button>
-          <button disabled={busy} onClick={() => decide(true)} className="rounded-md bg-accent px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50">Approve and execute</button>
+          <button disabled={busy || !canApprove} onClick={() => decide(false)} className="min-h-11 rounded-md border border-border bg-surface px-4 py-2 text-[13px] hover:border-bad disabled:opacity-50">Reject</button>
+          <button disabled={busy || !canApprove} onClick={() => decide(true)} className="min-h-11 rounded-md bg-accent px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50">Approve and execute</button>
         </div>
       </div>
+      <p className="mt-2 text-[12px] text-muted">{canApprove ? `Your decision will be recorded as ${user.username}.` : "An approver or admin must review this remediation."}</p>
       {err && <p role="alert" className="mt-2 text-[12px] text-bad">{err}</p>}
     </section>
   );

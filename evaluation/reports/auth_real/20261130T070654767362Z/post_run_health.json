@@ -1,0 +1,77 @@
+{
+  "observed_at": "2026-11-30T07:15:36.539875+00:00",
+  "services": {
+    "external": "running",
+    "grafana": "running",
+    "loadgen": "running",
+    "loki": "running",
+    "orders": "running",
+    "otel-collector": "running",
+    "payments": "running",
+    "postgres": "running",
+    "prometheus": "running",
+    "redis": "running",
+    "tempo": "running",
+    "users": "running"
+  },
+  "health_http_status": {
+    "orders": 200,
+    "payments": 200,
+    "users": 200,
+    "external": 200,
+    "prometheus": 200,
+    "loki": 200,
+    "tempo": 200,
+    "grafana": 200
+  },
+  "probes": [
+    {
+      "observed_at": "2026-11-30T07:15:36.527338+00:00",
+      "service": "orders",
+      "status": 200,
+      "body": "{\"ok\":true,\"service\":\"orders\",\"version\":\"v2.8.0\"}"
+    },
+    {
+      "observed_at": "2026-11-30T07:15:36.529970+00:00",
+      "service": "payments",
+      "status": 200,
+      "body": "{\"ok\":true,\"service\":\"payments\",\"version\":\"v2.8.0\"}"
+    },
+    {
+      "observed_at": "2026-11-30T07:15:36.532223+00:00",
+      "service": "users",
+      "status": 200,
+      "body": "{\"ok\":true,\"service\":\"users\",\"version\":\"v2.8.0\"}"
+    },
+    {
+      "observed_at": "2026-11-30T07:15:36.534092+00:00",
+      "service": "external",
+      "status": 200,
+      "body": "{\"ok\":true,\"service\":\"external\",\"version\":\"v2.8.0\"}"
+    },
+    {
+      "observed_at": "2026-11-30T07:15:36.535217+00:00",
+      "service": "prometheus",
+      "status": 200,
+      "body": "Prometheus Server is Ready.\n"
+    },
+    {
+      "observed_at": "2026-11-30T07:15:36.536832+00:00",
+      "service": "loki",
+      "status": 200,
+      "body": "ready\n"
+    },
+    {
+      "observed_at": "2026-11-30T07:15:36.538130+00:00",
+      "service": "tempo",
+      "status": 200,
+      "body": "ready\n"
+    },
+    {
+      "observed_at": "2026-11-30T07:15:36.539627+00:00",
+      "service": "grafana",
+      "status": 200,
+      "body": "{\n  \"database\": \"ok\",\n  \"version\": \"11.4.0\",\n  \"commit\": \"b58701869e1a11b696010a6f28bd96b68a2cf0d0\"\n}"
+    }
+  ]
+}

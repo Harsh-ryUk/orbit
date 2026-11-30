@@ -1,0 +1,19 @@
+{
+  "observed_at": "2026-11-30T07:17:07.142618+00:00",
+  "original_state": "all stopped",
+  "services": {
+    "external": "exited",
+    "grafana": "exited",
+    "loadgen": "exited",
+    "loki": "exited",
+    "orders": "exited",
+    "otel-collector": "exited",
+    "payments": "exited",
+    "postgres": "exited",
+    "prometheus": "exited",
+    "redis": "exited",
+    "tempo": "exited",
+    "users": "exited"
+  },
+  "volumes_preserved": true
+}

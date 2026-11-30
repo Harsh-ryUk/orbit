@@ -1,8 +1,12 @@
-"""LangGraph incident workflow: triage -> evidence -> hypotheses -> RCA -> Laya -> policy -> execute -> verify."""
+"""LangGraph incident workflow with durable checkpoints and guarded remediation replay."""
+import json
+import sqlite3
+import threading
 from pathlib import Path
 from typing import TypedDict
 
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
 from . import hypothesis as hyp
@@ -45,7 +49,21 @@ class Orbit:
         self.laya = laya or HeuristicLaya()
         self.policy = policy or Policy(ROOT / "policies" / "policy.yaml")
         self.runbooks = runbooks or load_runbooks(ROOT / "docs" / "runbooks")
-        self.graph = self._build()
+        # Synchronous workflows share a target; serialize starts, resumes and approvals.
+        self._run_lock = threading.RLock()
+        self._checkpoint_conn = None
+        if store.path == ":memory:":
+            self.checkpointer = MemorySaver()
+        else:
+            # Separate connections avoid interleaving Store transactions with LangGraph writes.
+            self._checkpoint_conn = sqlite3.connect(store.path, check_same_thread=False)
+            self.checkpointer = SqliteSaver(self._checkpoint_conn)
+        try:
+            self.graph = self._build()
+        except Exception:
+            if self._checkpoint_conn is not None:
+                self._checkpoint_conn.close()
+            raise
 
     # ---- public ---------------------------------------------------------------
     def open_incident(self, service, trigger):
@@ -55,19 +73,79 @@ class Orbit:
         return inc
 
     def investigate(self, id):
-        self.graph.invoke({"incident_id": id}, {"configurable": {"thread_id": id}})
-        return self.store.get(id)
+        """Start a new incident or continue its latest checkpoint; never replay the entry point."""
+        with self._run_lock:
+            inc = self._incident(id)
+            if inc["status"] in ("CLOSED", "ESCALATED"):
+                return inc
+            cfg = {"configurable": {"thread_id": id}}
+            snapshot = self.graph.get_state(cfg)
+            if snapshot.values:
+                if snapshot.values.get("incident_id") != id:
+                    raise ValueError("checkpoint does not match incident")
+                # Invoking None crosses a static interrupt. Keep the gate closed without a saved decision.
+                if "await_approval" in snapshot.next and not snapshot.values.get("approval"):
+                    return inc
+                self.graph.invoke(None, cfg, durability="sync")
+            elif inc["status"] == "DETECTED":
+                self.graph.invoke({"incident_id": id}, cfg, durability="sync")
+            else:
+                raise ValueError("incident checkpoint is missing; manual review required before resuming")
+            return self.store.get(id)
 
-    def approve(self, id, by, approved=True):
-        cfg = {"configurable": {"thread_id": id}}
-        if self.store.get(id)["status"] != "AWAITING_APPROVAL":
-            raise ValueError("incident is not awaiting approval")
-        self.store.audit(incident_id=id, agent="human", decision="approved" if approved else "rejected", approved_by=by)
-        self.graph.update_state(cfg, {"approval": {"approved": approved, "by": by}})
-        self.graph.invoke(None, cfg)
-        return self.store.get(id)
+    def approve(self, id, by, approved=True, actor_role=None, action_id=None):
+        with self._run_lock:
+            cfg = {"configurable": {"thread_id": id}}
+            if self._incident(id)["status"] != "AWAITING_APPROVAL":
+                raise ValueError("incident is not awaiting approval")
+            snapshot = self.graph.get_state(cfg)
+            if (snapshot.values.get("incident_id") != id or not snapshot.values.get("selected_action")
+                    or not set(snapshot.next) & {"await_approval", "execute"}):
+                raise ValueError("approval checkpoint is missing or inconsistent; manual review required")
+            self._action(snapshot.values)
+            if action_id is not None and snapshot.values["selected_action"]["action_id"] != action_id:
+                raise ValueError("approval action changed; reload the current proposal")
+            decision = {"approved": approved, "by": by}
+            if actor_role is not None:
+                if actor_role not in ("approver", "admin"):
+                    raise ValueError("approver role required")
+                decision["role"] = actor_role
+            saved = snapshot.values.get("approval")
+            if saved is not None and saved != decision:
+                raise ValueError("approval decision is already recorded; resume the saved decision")
+            if saved is None:
+                if snapshot.next != ("await_approval",):
+                    raise ValueError("incident is not awaiting approval")
+                self.graph.update_state(cfg, {"approval": decision})
+            self.graph.invoke(None, cfg, durability="sync")
+            return self.store.get(id)
+
+    def close(self):
+        """Close both database connections after all synchronous workflow work has finished."""
+        with self._run_lock:
+            if self._checkpoint_conn is not None:
+                self._checkpoint_conn.close()
+                self._checkpoint_conn = None
+            self.store.db.close()
 
     # ---- helpers --------------------------------------------------------------
+    def _incident(self, id):
+        inc = self.store.get(id)
+        if inc is None:
+            raise ValueError("incident not found")
+        return inc
+
+    def _action(self, s):
+        inc, c = self._incident(s["incident_id"]), s["selected_action"]
+        action = next((a for a in inc["actions"] if a["id"] == c["action_id"]), None)
+        if action is None or action["action_type"] != c["tool"] or action["parameters"] != c["params"]:
+            raise ValueError("checkpoint action does not match stored remediation")
+        return inc, action
+
+    def _audit_once(self, key, **event):
+        if not any(json.loads(line)["event"].get("event_id") == key for line in self.store.audit_log):
+            self.store.audit(event_id=key, **event)
+
     def _set(self, id, status, **f):
         return self.store.update(id, status=status, **f)
 
@@ -217,21 +295,37 @@ class Orbit:
             S.store.audit(incident_id=id, agent="policy", decision=pol["decision"], action=c["tool"], reasons=pol["reasons"])
             rec = dict(id=f"A{len(st.get(id)['actions']) + 1}", action_type=c["tool"], parameters=c["params"], risk=risk.label,
                        approval_status="pending" if pol["decision"] == "HUMAN_APPROVAL" else "auto", execution_status="not_started",
-                       executed_at=None, laya=a.dict(), policy=pol)
-            st.update(id, actions=st.get(id)["actions"] + [rec])
+                       executed_at=None, laya=a.dict(), policy=pol, attempt=s["iteration"])
+            actions = st.get(id)["actions"]
+            existing = next((action for action in actions if action.get("attempt") == s["iteration"]), None)
+            if existing is not None:
+                # A proposal may commit before this node's checkpoint. Reuse that exact action.
+                if (existing["execution_status"] != "not_started" or existing["action_type"] != rec["action_type"]
+                        or existing["parameters"] != rec["parameters"] or existing["policy"] != pol):
+                    raise ValueError("saved remediation proposal changed; manual review required")
+                rec = existing
+            else:
+                st.update(id, actions=actions + [rec])
             if pol["decision"] == "HUMAN_APPROVAL":
                 S._set(id, "AWAITING_APPROVAL")
-            return dict(selected_action=c, laya_decision=a.dict(), policy_decision=pol, approval=None)
+            return dict(selected_action=dict(c, action_id=rec["id"]), laya_decision=a.dict(), policy_decision=pol, approval=None)
 
         def route_policy(s):
             return {"AUTO_EXECUTE": "execute", "HUMAN_APPROVAL": "await_approval"}.get(s["policy_decision"]["decision"], "escalate")
 
         def await_approval(s):  # graph is interrupted before this node; resumes once update_state sets approval
             ap = s.get("approval") or {}
-            inc = st.get(s["incident_id"])
-            acts = inc["actions"]
-            acts[-1]["approval_status"] = "approved" if ap.get("approved") else "rejected"
-            st.update(inc["id"], actions=acts, approvals=inc["approvals"] + [ap])
+            if not isinstance(ap.get("approved"), bool) or not isinstance(ap.get("by"), str):
+                raise ValueError("a recorded human approval decision is required")
+            inc, action = S._action(s)
+            if action["approval_status"] == "pending":
+                action.update(approval_status="approved" if ap["approved"] else "rejected", approval=ap)
+                st.update(inc["id"], actions=inc["actions"], approvals=inc["approvals"] + [ap])
+            elif action.get("approval") != ap:
+                raise ValueError("stored approval does not match checkpoint")
+            S._audit_once(f"{inc['id']}:{action['id']}:approval", incident_id=inc["id"], agent="human",
+                          decision="approved" if ap["approved"] else "rejected", approved_by=ap["by"],
+                          actor_role=ap.get("role"), action_id=action["id"])
             return {}
 
         def route_approval(s):
@@ -239,16 +333,33 @@ class Orbit:
 
         def execute(s):
             id, c = s["incident_id"], s["selected_action"]
-            S._set(id, "EXECUTING")
-            try:
-                res = toolbox.run(tg, c["tool"], c["params"])
-            except Exception as e:  # a failed execution counts as a failed attempt, never a crash
-                res = dict(ok=False, detail=str(e))
-            inc = st.get(id)
-            acts = inc["actions"]
-            acts[-1].update(execution_status="success" if res["ok"] else "failed", executed_at=tg.now(), result=res.get("detail"))
-            st.update(id, actions=acts)
-            S.store.audit(incident_id=id, agent="executor", action=c["tool"], parameters=c["params"], execution="success" if res["ok"] else "failed",
+            inc, action = S._action(s)
+            if action["policy"]["decision"] == "HUMAN_APPROVAL" and action["approval_status"] != "approved":
+                raise ValueError("action requires human approval")
+            status = action["execution_status"]
+            if status in ("running", "unknown"):
+                action["execution_status"] = "unknown"
+                st.update(id, actions=inc["actions"])
+                S._audit_once(f"{id}:{action['id']}:unknown", incident_id=id, agent="executor", action=c["tool"],
+                              action_id=action["id"], execution="unknown", rationale="interrupted execution requires manual reconciliation")
+                return dict(execution_result=dict(ok=False, uncertain=True))
+            if status in ("success", "failed"):
+                # The external effect completed, but its node checkpoint may not have committed.
+                res = action["execution_result"]
+            elif status == "not_started":
+                action.update(execution_status="running", execution_started_at=tg.now())
+                S._set(id, "EXECUTING", actions=inc["actions"])
+                try:
+                    res = toolbox.run(tg, c["tool"], c["params"])
+                except Exception as e:  # a failed execution counts as a failed attempt, never a crash
+                    res = dict(ok=False, detail=str(e))
+                action.update(execution_status="success" if res["ok"] else "failed", executed_at=tg.now(),
+                              result=res.get("detail"), execution_result=res)
+                st.update(id, actions=inc["actions"])
+            else:
+                raise ValueError("unrecognized execution status")
+            S._audit_once(f"{id}:{action['id']}:execution", incident_id=id, agent="executor", action=c["tool"],
+                          action_id=action["id"], parameters=c["params"], execution="success" if res["ok"] else "failed",
                           approved_by=(s.get("approval") or {}).get("by", "policy"))
             return dict(execution_result=res)
 
@@ -280,13 +391,13 @@ class Orbit:
         def memory(s):
             id, c = s["incident_id"], s["selected_action"]
             inc = st.get(id)
-            now = tg.now()
+            now = inc["resolved_at"] if inc["resolved_at"] is not None else tg.now()
             mttr = now - inc["started_at"]
             S._set(id, "RECOVERED", resolved_at=now, mttr_s=mttr, final_status="RECOVERED")
             st.remember(id, dict(incident_id=id, service=inc["service"], symptoms=sorted({a["metric"] for a in s["anomalies"]}),
                                  category=s["root_cause"]["category"], root_cause=inc["root_cause"], remediation=c["tool"],
                                  result="RECOVERED", mttr=mttr))
-            S.store.audit(incident_id=id, agent="memory", decision="stored", mttr_s=mttr)
+            S._audit_once(f"{id}:recovered", incident_id=id, agent="memory", decision="stored", mttr_s=mttr)
             return dict(final_status="RECOVERED")
 
         def close(s):
@@ -295,7 +406,8 @@ class Orbit:
 
         def escalate(s):
             id = s["incident_id"]
-            why = "approval rejected" if (s.get("approval") or {}).get("approved") is False else \
+            why = "execution outcome is unknown after interruption; manual reconciliation required" if (s.get("execution_result") or {}).get("uncertain") else \
+                "approval rejected" if (s.get("approval") or {}).get("approved") is False else \
                 "no known cause explains the evidence" if (s.get("root_cause") or {}).get("category") == "unknown" else \
                 "no safe automated action" if not s.get("selected_action") else "remediation attempts exhausted or blocked"
             S._set(id, "ESCALATED", final_status="ESCALATED", escalation_reason=why, resolved_at=None, escalated_at=tg.now())
@@ -314,9 +426,9 @@ class Orbit:
         g.add_conditional_edges("rca", route_rca, ["remediate", "settle"])
         g.add_conditional_edges("decide", route_policy, ["execute", "await_approval", "escalate"])
         g.add_conditional_edges("await_approval", route_approval, ["execute", "escalate"])
-        g.add_edge("execute", "verify")
+        g.add_conditional_edges("execute", lambda s: "escalate" if s["execution_result"].get("uncertain") else "verify", ["escalate", "verify"])
         g.add_conditional_edges("verify", route_verify, ["memory", "collect", "escalate"])
         g.add_edge("memory", "close")
         g.add_edge("close", END)
         g.add_edge("escalate", END)
-        return g.compile(checkpointer=MemorySaver(), interrupt_before=["await_approval"])
+        return g.compile(checkpointer=self.checkpointer, interrupt_before=["await_approval"])

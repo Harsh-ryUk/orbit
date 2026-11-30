@@ -1,0 +1,7 @@
+{"t": 1795622071.550386, "pid": 21258, "kind": "apply_begin", "action": "restart_service", "parameters": {"service": "orders"}}
+{"t": 1795622071.550463, "pid": 21258, "kind": "docker_begin", "command": ["restart", "orders"]}
+{"t": 1795622072.250637, "pid": 21258, "kind": "docker_end", "command": ["restart", "orders"]}
+{"t": 1795622072.2507782, "pid": 21258, "kind": "docker_begin", "command": ["up", "-d", "--no-deps", "orders"]}
+{"t": 1795622072.352024, "pid": 21258, "kind": "docker_end", "command": ["up", "-d", "--no-deps", "orders"]}
+{"t": 1795622073.3595572, "pid": 21258, "kind": "apply_end", "action": "restart_service", "result": {"ok": true, "detail": "restarted orders"}}
+{"t": 1795622073.359667, "pid": 21258, "kind": "crash", "point": "after_command_before_result_commit"}

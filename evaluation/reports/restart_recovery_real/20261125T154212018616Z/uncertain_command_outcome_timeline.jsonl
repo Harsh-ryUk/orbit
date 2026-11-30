@@ -1,0 +1,6 @@
+{"t": 1795622009.494047, "pid": 20261, "kind": "server_started", "server_pid": 21258, "mode": "after_command", "target": "real"}
+{"t": 1795622073.363967, "pid": 20261, "kind": "server_stopped", "server_pid": 21258, "exit_code": 86}
+{"t": 1795622073.89818, "pid": 20261, "kind": "server_started", "server_pid": 21278, "mode": "normal", "target": "real"}
+{"t": 1795622073.910676, "pid": 20261, "kind": "server_stopped", "server_pid": 21278, "exit_code": -9}
+{"t": 1795622074.441917, "pid": 20261, "kind": "server_started", "server_pid": 21286, "mode": "normal", "target": "real"}
+{"t": 1795622075.038153, "pid": 20261, "kind": "server_stopped", "server_pid": 21286, "exit_code": -9}

@@ -1,0 +1,39 @@
+{
+  "started_at": 1795621081.740587,
+  "cases": [
+    {
+      "name": "pending_approval_and_committed_result",
+      "passed": false,
+      "checks": [
+        {
+          "name": "real telemetry detected incident",
+          "passed": true,
+          "alert": [
+            "orders",
+            "orders.p95_latency 0.0974 -> 2.42"
+          ]
+        }
+      ],
+      "started_at": 1795621081.86511,
+      "error": "TypeError: dict() got multiple values for keyword argument 'pid'",
+      "cleanup_ok": true,
+      "finished_at": 1795621309.243392
+    }
+  ],
+  "data_dir": "data/restart_recovery/20261125T153801738728Z",
+  "docker_version": "29.7.2",
+  "versions": {
+    "langgraph": "1.2.13",
+    "langgraph-checkpoint-sqlite": "3.1.3"
+  },
+  "source_fingerprint": {
+    "orbit/graph.py": "a303f897c932e6983d991aba5e4ff5874a1ea91a167e5124e787f346a71ac8fa",
+    "orbit/store.py": "70dbbf4e32a565b034dab8aec11753ef5a866abafdd87e1e4779946e042da797",
+    "orbit/api.py": "aabe76cdd204ab74c8cdd17f6f2d8876b87ab7076ed8819e27b0a1edf65c09b6",
+    "orbit/real.py": "ac0ad9f4e8dba1808e65d799a98ac8ee6eee76ad61b8e48967b2e0c970ee92ec",
+    "evaluation/restart_real.py": "d7fe00ee1383ec7767117a8bdd230664e3bb4e912fa2471b7d74b9ea36c5fde3"
+  },
+  "finished_at": 1795621309.2433972,
+  "existing_data_unchanged": true,
+  "passed": false
+}

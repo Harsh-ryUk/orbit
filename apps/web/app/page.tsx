@@ -6,11 +6,13 @@ import { api, usePoll } from "@/lib/api";
 import { ago, dur, label, metricValue, pct } from "@/lib/format";
 import type { Change, Health, Incident, Mode, Stats } from "@/lib/types";
 import { Badge, Card, Empty, Stat, sevTone, statusTone } from "@/components/ui";
+import { useAuth } from "@/components/auth";
 
 const FAULTS = ["bad_deploy", "db_exhaustion", "config_regression", "memory_leak", "cpu_saturation", "redis_down", "dependency_down", "network_latency"];
 const SHOWN = ["error_rate", "p95_latency", "db_pool", "cache_hit", "cpu", "memory"];
 
 export default function Dashboard() {
+  const user = useAuth();
   const mode = usePoll<Mode>("/api/mode");
   const stats = usePoll<Stats>("/api/stats");
   const health = usePoll<Health[]>("/api/health");
@@ -81,7 +83,7 @@ export default function Dashboard() {
         </div>
 
         <div className="space-y-5">
-          {mode.data?.target === "sim" && <SimPanel onChange={() => { health.reload(); incidents.reload(); stats.reload(); changes.reload(); mode.reload(); }} />}
+          {mode.data?.target === "sim" && user.permissions.includes("operate") && <SimPanel onChange={() => { health.reload(); incidents.reload(); stats.reload(); changes.reload(); mode.reload(); }} />}
           <Card title="Recent deployments and config changes">
             {changes.data?.length ? (
               <ul className="space-y-2 text-[13px]">
