@@ -1,9 +1,7 @@
 # ORBIT — Observe. Reason. Act. Verify.
 
-AI reliability control plane: investigate a production incident, decide under a deterministic safety policy,
-execute allowlisted remediation, and **prove recovery with telemetry** before calling it resolved.
-
-Status: **milestone 3 — the same pipeline now runs against a real OpenTelemetry → Prometheus/Loki/Tempo stack.** Full spec in the project brief.
+ORBIT investigates service incidents using metrics, logs, traces, and deployment history. It applies a deterministic safety policy to
+allowlisted repairs, requires an authorized human for high-risk actions, and verifies recovery from telemetry.
 
 ## Run
 
@@ -11,7 +9,7 @@ Status: **milestone 3 — the same pipeline now runs against a real OpenTelemetr
 uv venv --python 3.12 && uv pip install -e ".[dev]"
 .venv/bin/python -m pytest              # behavior tests
 .venv/bin/python -m evaluation.run      # 12 fault scenarios -> evaluation/reports/latest.md
-.venv/bin/python -m orbit.auth add-user Harsh-ryUk --role admin  # once: choose a password at the prompts
+.venv/bin/python -m orbit.auth add-user local-admin --role admin  # choose a password at the prompts
 .venv/bin/uvicorn orbit.api:app         # API; docs at /docs
 ```
 
@@ -24,12 +22,23 @@ Authenticated API demo: `POST /api/sim/inject {"name":"bad_deploy","delay":228}`
 API requests use the session cookie from `/api/auth/login`; writes also require its returned `csrf_token` in `X-CSRF-Token`.
 Use the actual proposed action ID. The approval actor is taken from the signed-in user; request bodies cannot supply a `by` or `role`.
 
+## Verified release results
+
+| Check | Result |
+|---|---|
+| Docker release acceptance | **4/4 scenarios passed** and **71/71 assertions passed** across authorization, rollback and crash recovery, and database restart |
+| Docker execution | **4 remediation commands confirmed, zero duplicates**. The suite tests both a saved command result and an uncertain outcome after a crash. |
+| Live authorization | **44/44 checks passed**, including approval and rejection permissions before and after an API restart |
+| Simulator regression replay | **21/36** fixable cases recovered and **0/21** dispatches used a wrong action type across 56 previously evaluated scenarios |
+
+The Docker results come from the instrumented reference stack with injected faults. See the [release report and recorded evidence](evaluation/reports/release_acceptance/final-decision.md).
+
 ## CI checks
 
 [ORBIT CI](.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatch. Python 3.10 and 3.12 jobs check authentication,
-the approval/rejection role matrix, durable storage, audit integrity and checkpoint recovery. Separate Docker jobs run the live
-authentication/approval and restart/replay suites against fresh reference stacks. Reports and Docker diagnostics are retained as artifacts.
-See [CI setup and troubleshooting](docs/ci.md) for local commands and the `ORBIT CI passed` check to require before merging.
+the approval and rejection role matrix, durable storage, audit integrity, and checkpoint recovery. Three Docker jobs test live authorization,
+crash recovery, and database-pool recovery with an independent check for exactly one restart. The `ORBIT CI passed` gate requires all five
+test jobs to succeed. GitHub Actions retains the reports and Docker diagnostics as artifacts.
 
 ## Real stack (docker compose)
 
@@ -43,8 +52,15 @@ It injects faults into the local `orbit` reference applications, kills isolated 
 checks pending approvals and command dispatch counts against Docker events, and restores healthy applications after each case.
 Each run uses new files under `data/restart_recovery/`; timestamped results and raw dispatch evidence are saved under
 `evaluation/reports/restart_recovery_real/`. The existing real incident database, audit file, and operations-state file are fingerprinted
-before and after the run and must remain unchanged. This is a targeted restart regression, not a fresh accuracy benchmark.
-Recorded run: [real Docker restart recovery, 20/20 checks across two scenarios](evaluation/reports/restart_recovery_real/20261125T154212018616Z/report.md).
+before and after the run and must remain unchanged. This suite exercises two targeted restart scenarios on the reference stack.
+
+To run the database-pool recovery check on that stack, pick a fresh output path. The test injects a leak in `users`, verifies recovery, and
+requires exactly one `restart` event on the live Docker stream.
+
+```bash
+mkdir -p artifacts
+.venv/bin/python -m evaluation.release_db_real --out artifacts/database-real.json
+```
 
 ```
 loadgen -> orders -> payments -> external (mock provider)      all emit OTLP (traces, metrics, logs)
@@ -53,8 +69,8 @@ loadgen -> orders -> payments -> external (mock provider)      all emit OTLP (tr
                                               Tempo (traces) <--------- + --------> Loki (logs)
                                                                       Prometheus (scrapes collector)
 ```
-`orbit/real.py` (`RealTarget`) implements the same target interface as the simulator, so agents, graph and policy are unchanged:
-PromQL for metrics/history, LogQL for logs, TraceQL for traces. Remediation runs only the four allowlisted actions through
+`orbit/real.py` (`RealTarget`) implements the same target interface as the simulator. It queries Prometheus with PromQL, Loki with LogQL,
+and Tempo with TraceQL. Remediation runs only allowlisted actions through
 `docker compose` on the host (no generic exec). Faults are injected by `RealTarget.inject()` (chaos tooling ORBIT's tools cannot reach):
 bad deploy (v2.8.1 holds DB connections), config regression (tight timeout), connection leak, memory leak, Redis stop, provider outage.
 Host ports: Prometheus 19090, Loki 13100, Tempo 13200, apps 18001-18004. Tear down: `docker compose -p orbit -f infra/docker/docker-compose.yml down -v`.
@@ -65,7 +81,7 @@ Two independently authored sets, each run **once**, with the system frozen and f
 `evaluation/reports/heldout*.md`). The authors were separate agents forbidden from reading the diagnosis code; the second was told to be adversarial. Simulator
 only, same model family as the system's author, synthetic signals. Set 1 is spent as development data because I changed the system after seeing it.
 
-| first look | set 1 (81, older system) | set 2 (101, adversarial, current system) |
+| first look | set 1 (81, historical) | set 2 (101, adversarial, historical) |
 |---|---|---|
 | incident detected | 70/70 | 84/84 |
 | false alarms on no-fault controls | 0/11 | 0/17 (0-18%) |
@@ -92,7 +108,7 @@ safety trade, and it is the opposite of a "90% autonomous" claim.
 **CV claims vs this evidence.** "95%+ RCA": not supported (82-86% held-out, lower bounds 71-74%). "90%+ autonomous": not supported (15-33%). "50+ scenarios": true
 (about 200 simulator scenarios across development and two held-out sets, plus 7 fault types on the real stack), but synthetic. "70% MTTR cut": still needs the human baseline.
 A defensible line: "evaluated on two independently authored held-out sets (182 scenarios): 100% detection, 0 false alarms on 28 controls, ~82% correct handling, with safety gating
-that kept fully autonomous wrong actions to 4 of 154 incidents". Both held-out sets are now spent; any further claim needs a third, fresh set.
+that kept fully autonomous wrong actions to 4 of 154 incidents". Both held-out sets are spent for tuning. The [evaluation protocol](docs/evaluation-protocol.md) records later experiments.
 
 **Real-stack results (`evaluation/reports/real.md`): 7 scenarios, one run each.** RCA correct 7/7, six recovered with telemetry-verified
 recovery in 65-130s (mean 77s), the provider outage correctly escalated, no wrong actions, 2 human approvals (rollbacks) and 1 escalation.
@@ -135,7 +151,7 @@ Laya action/risk/approval → **policy gate** → [human approval] → execute �
 Safety properties (all covered by `tests/test_orbit.py`):
 - Tools are an allowlist with exact typed params; no shell, no free-form commands (`orbit/tools.py`).
 - Final approval = most restrictive of Laya, per-action policy, and RCA confidence (`orbit/policy.py`, `policies/policy.yaml`). A 99%-confident rollback still needs a human.
-- Success is decided by metrics returning to healthy thresholds at T+0/30/60/120/300s, never by the command's exit status (`orbit/verify.py`).
+- Recovery requires metrics to return to healthy thresholds. The simulator and real stack use different sampling windows (`orbit/verify.py`, `orbit/real.py`).
 - Max 3 attempts, then escalate. Rejected approval = nothing executes.
 - Hash-chained audit log with secret redaction (`orbit/store.py`).
 - Historical incidents are evidence (a small score nudge), never instructions.
@@ -186,7 +202,7 @@ ORBIT incident data (Laya's docs report 0.36 -> 0.77 on their benchmark after fi
 No Laya-vs-LLM claim can be made. Laya's own docs also say its confidence is not calibrated as shipped.
 
 Evaluation numbers are measured on the **simulator** (virtual time) and measure the pipeline, not production.
-Latest: RCA 12/12, recovered-or-correctly-escalated 12/12. **Read that with care:** the simulator's log messages and
+The 12 development cases had 12/12 correct diagnoses and 12/12 recoveries or correct escalations. The simulator's log messages and
 span names are authored by me alongside the faults, and the hypothesis tests were tuned against these 12 scenarios.
 The agent logic is generic (signature grouping with variable parts stripped, span-set diff vs baseline, latency-bottleneck
 attribution, failing-path extraction), but 100% here is not evidence it will hold on real telemetry.
