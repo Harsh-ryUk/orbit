@@ -21,7 +21,7 @@ from pathlib import Path
 
 import httpx
 
-from orbit.real import COMPOSE, ROOT, RealTarget
+from orbit.real import COMPOSE, COMPOSE_PROJECT, ROOT, RealTarget
 
 CRASH_EXIT = 86
 
@@ -111,15 +111,16 @@ def docker(*args):
     return subprocess.check_output(["docker", *args], text=True, timeout=60)
 
 
-def snapshot():
+def snapshot(service="orders"):
     fmt = '{"id":"{{.Id}}","started_at":"{{.State.StartedAt}}","running":{{.State.Running}}}'
-    return json.loads(docker("inspect", "--format", fmt, "orbit-orders-1"))
+    container = subprocess.check_output([*COMPOSE, "ps", "-q", service], text=True, timeout=60).strip()
+    return json.loads(docker("inspect", "--format", fmt, container))
 
 
-def events(since):
+def events(since, service="orders"):
     output = docker("events", "--since", str(int(since)), "--until", str(int(time.time()) + 1),
-                    "--filter", "type=container", "--filter", "label=com.docker.compose.project=orbit",
-                    "--filter", "label=com.docker.compose.service=orders", "--format", "{{json .}}")
+                    "--filter", "type=container", "--filter", f"label=com.docker.compose.project={COMPOSE_PROJECT}",
+                    "--filter", f"label=com.docker.compose.service={service}", "--format", "{{json .}}")
     return [json.loads(line) for line in output.splitlines() if line.strip()]
 
 
@@ -278,6 +279,11 @@ def run_case(name, root, report, uncertain=False):
                 server.expect_crash("POST", path + "/remediation/approve", json=dict(approved=True, action_id=pending["actions"][-1]["id"]))
             server.start()
             recovered = server.json("POST", path + "/resume")
+            if os.environ.get("ORBIT_RELEASE_ACCEPTANCE") == "1":
+                facts = [group.get("evidence", {}) for group in recovered.get("log_signatures", [])
+                         if group["service"] == "orders" and group.get("is_new")]
+                check("Loki retained local completed-owner heap evidence",
+                      any(fact.get("kind") == "heap.retention" for fact in facts), facts=facts)
             check("uncertain real execution escalated instead of replayed", recovered["status"] == "ESCALATED"
                   and recovered["actions"][-1]["execution_status"] == "unknown", reason=recovered.get("escalation_reason"))
 
@@ -341,8 +347,14 @@ def main():
                   versions={p: importlib.metadata.version(p) for p in ("langgraph", "langgraph-checkpoint-sqlite")},
                   source_fingerprint=fingerprint([ROOT / f for f in ("orbit/graph.py", "orbit/store.py", "orbit/api.py", "orbit/real.py", "evaluation/restart_real.py")]))
     try:
-        run_case("pending_approval_and_committed_result", run_root / "approved", report)
-        run_case("uncertain_command_outcome", run_root / "uncertain", report, uncertain=True)
+        for name, directory, uncertain in (("pending_approval_and_committed_result", "approved", False),
+                                            ("uncertain_command_outcome", "uncertain", True)):
+            try:
+                run_case(name, run_root / directory, report, uncertain=uncertain)
+            except Exception as exc:
+                if os.environ.get("ORBIT_RELEASE_ACCEPTANCE") != "1":
+                    raise
+                print(f"FAIL {name}: {exc}", flush=True)
     finally:
         report.update(finished_at=time.time(), existing_data_unchanged=before == fingerprint(protected))
         report["passed"] = len(report["cases"]) == 2 and all(c["passed"] and c.get("cleanup_ok") for c in report["cases"]) and report["existing_data_unchanged"]

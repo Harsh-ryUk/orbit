@@ -34,6 +34,8 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace import SpanKind, Status, StatusCode
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
+from checkout import CheckoutOccupancy
+
 SVC = os.environ.get("SERVICE", "orders")
 VERSION = os.environ.get("VERSION", "v2.8.0")
 TIMEOUT = float(os.environ.get("TIMEOUT", "5.0"))            # seconds for the downstream call (a config "knob")
@@ -72,6 +74,9 @@ rds = None
 redis_ok = 1.0
 faults = {"db_leak": False, "mem_leak": False, "down": False}
 leaked_conns, leaked_mem = [], []
+batch_occupancy = CheckoutOccupancy()
+_BATCH_OPERATION = "OrderRepository.fetch_batch"
+_CHECKOUT_TIMEOUT = 1.0
 proc = psutil.Process()
 proc.cpu_percent(None)
 
@@ -130,7 +135,7 @@ async def step(name, kind, parent_err=None):
 
 def fail(request, msg, status=503):
     request.state.err = msg
-    log.error("ERROR %s req=%s", msg, request.state.rid)
+    log.error("ERROR %s req=%s", msg, request.state.rid, extra=getattr(request.state, "evidence", None))
     return JSONResponse({"error": msg}, status_code=status)
 
 
@@ -179,17 +184,35 @@ async def cache_lookup(key):
 
 async def with_conn(request, work):
     """Acquire a pooled connection (span db.pool.acquire), run work(conn), always release."""
+    leaked = None
+    checkout_started = None
     try:
-        async with step("db.pool.acquire", "db"):
-            if faults["db_leak"]:  # fault: leak one connection per request until the pool is dry
-                leaked_conns.append(await pool.getconn(timeout=1.0))
-            conn = await pool.getconn(timeout=1.0)
-    except PoolTimeout:
-        raise RuntimeError(f"PoolError: connection pool exhausted (max={POOL})")
-    try:
-        return await work(conn)
+        async with step("db.pool.acquire", "db") as sp:
+            try:
+                if faults["db_leak"]:
+                    leaked = await pool.getconn(timeout=_CHECKOUT_TIMEOUT)
+                checkout_started = batch_occupancy.snapshot()
+                conn = await pool.getconn(timeout=_CHECKOUT_TIMEOUT)
+            except PoolTimeout as exc:
+                if leaked_conns:
+                    sp.set_attributes(retention("db", "leaked_conns", len(leaked_conns)))
+                elif checkout_started is not None and leaked is None:
+                    wait_ms, held_pct = batch_occupancy.during(checkout_started, POOL)
+                    if wait_ms >= 900 and held_pct >= 80:
+                        evidence = {"orbit.evidence.kind": "release.checkout", "orbit.evidence.release": VERSION,
+                                    "orbit.evidence.operation": _BATCH_OPERATION, "orbit.evidence.wait_ms": wait_ms,
+                                    "orbit.evidence.held_pct": held_pct}
+                        sp.set_attributes(evidence)
+                        request.state.evidence = evidence
+                raise RuntimeError(f"PoolError: connection pool exhausted (max={POOL})") from exc
+        try:
+            return await work(conn)
+        finally:
+            await pool.putconn(conn)
     finally:
-        await pool.putconn(conn)
+        if leaked is not None:
+            # This reference outlives the request's work and is never returned.
+            leaked_conns.append(leaked)
 
 
 async def db_write(conn, user_id, amount):
@@ -200,12 +223,23 @@ async def db_write(conn, user_id, amount):
         db_dur.record(time.perf_counter() - t, A)
 
 
+def retention(resource, owner, quantity):
+    return {"orbit.evidence.kind": f"{resource}.retention", "orbit.evidence.owner": owner,
+            "orbit.evidence.owner_state": "completed", "orbit.evidence.quantity": quantity}
+
+
 def _mem_guard(request):
     if faults["mem_leak"]:
         if proc.memory_info().rss / MEM_LIMIT < 0.9:
             leaked_mem.append(b"x" * 512 * 1024)
         elif random.random() < 0.5:
-            raise RuntimeError("OutOfMemory: heap usage 97% GC overhead limit exceeded")
+            retained_bytes = sum(map(len, leaked_mem))
+            if retained_bytes:
+                request.state.evidence = retention("heap", "leaked_mem", retained_bytes)
+                raise RuntimeError("OutOfMemory: process memory limit approached; "
+                                   "heap.retained_owner=leaked_mem heap.owner_state=completed "
+                                   f"heap.retained_bytes={retained_bytes}")
+            raise RuntimeError("OutOfMemory: process memory limit approached")
 
 
 @app.post("/orders")
@@ -221,8 +255,11 @@ async def orders(request: Request):
 
         async def work(conn):
             if VERSION == "v2.8.1":  # regression: holds the connection while doing slow batch work
-                async with step("OrderRepository.fetch_batch", "internal"):
-                    await asyncio.sleep(1.0)
+                with batch_occupancy.holding():
+                    async with step(_BATCH_OPERATION, "internal") as sp:
+                        sp.set_attributes({"orbit.evidence.kind": "release.path", "orbit.evidence.release": VERSION,
+                                           "orbit.evidence.operation": _BATCH_OPERATION})
+                        await asyncio.sleep(1.0)
             await db_write(conn, random.randint(1, 100), random.randint(5, 500))
 
         await with_conn(request, work)

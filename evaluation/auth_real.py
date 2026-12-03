@@ -8,6 +8,7 @@ Uses isolated databases and random test credentials; never logs credentials.
 import argparse
 import hashlib
 import json
+import os
 import secrets
 import sqlite3
 import time
@@ -107,6 +108,10 @@ def run(root, output, report):
         pending = response.json()
         check("operator investigates to policy-gated real rollback", pending["status"] == "AWAITING_APPROVAL"
               and pending["actions"][-1]["action_type"] == "rollback_deployment")
+        if os.environ.get("ORBIT_RELEASE_ACCEPTANCE") == "1":
+            paths = (pending.get("trace_summary") or {}).get("release_paths", [])
+            check("Tempo retained normalized evidence for the exact rollback release and path",
+                  {"release": "v2.8.1", "operation": "OrderRepository.fetch_batch"} in paths, paths=paths)
         report["rejected_incident_id"] = pending["id"]
         endpoint = path + "/remediation/approve"
         action = pending["actions"][-1]["id"]

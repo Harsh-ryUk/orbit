@@ -6,5 +6,7 @@ actions:
 dangerous:
   - database_operation
 ---
-Error rate and latency spike shortly after a deploy, usually with db_pool pressure. Roll the service back to the
-previous version. Do not roll back services that were not changed. Verify error rate returns to baseline within 2 minutes.
+Tie the fault to a release before proposing a rollback. Roll back to the version before that release.
+For an older release, confirm that the same faulty code is still active through every later release. A human
+must approve the proposed target. If the release history changes while approval is pending, review the new history.
+Verify recovery against the incident metrics.

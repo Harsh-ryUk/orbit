@@ -16,6 +16,8 @@ import random
 import time
 from dataclasses import dataclass
 
+from orbit.rollbacks import rollback_chain
+
 SERVICES = ["orders", "payments", "users"]
 HEALTHY = dict(error_rate=0.02, p95_latency=0.32, cpu=0.43, memory=0.5, db_pool=0.51,
                cache_hit=0.9, dep_error_rate=0.01, upstream_latency=0.05)
@@ -55,7 +57,8 @@ _LOG = {  # fault -> (level, template); {n} varies per line, {rid} is a request 
     "db_exhaustion": ("ERROR", "PoolError: connection pool exhausted (max=20, waiting={n}) req={rid}"),
     "config_regression": ("ERROR", "ReadTimeout: upstream call exceeded timeout=1s req={rid}"),
     "cpu_saturation": ("WARN", "worker queue depth {n}, request deadline exceeded req={rid}"),
-    "memory_leak": ("ERROR", "OutOfMemory: heap usage {n}% GC overhead limit exceeded"),
+    "memory_leak": ("ERROR", "OutOfMemory: heap usage {n}% GC overhead limit exceeded; "
+                    "process-local worker registry holds completed request buffers"),
     "redis_down": ("ERROR", "ConnectionRefusedError: redis:6379 connection refused req={rid}"),
     "dependency_down": ("ERROR", "api.elevenlabs.io returned 503 Service Unavailable req={rid}"),
     "network_latency": ("WARN", "slow upstream call took {n}ms req={rid}"),
@@ -292,11 +295,13 @@ class Sim:
 
     def _do_rollback_deployment(self, service, target_version):
         self._check(service)
-        ch = next((c for c in reversed(self._changes)
-                   if c["service"] == service and c["previous"] == target_version and not c["rolled_back"]), None)
-        if ch is None:
-            raise ValueError(f"no change on {service} to roll back to {target_version}")
-        ch["rolled_back"] = True
-        (self.versions if ch["kind"] == "deploy" else self.configs)[service] = target_version
-        self.faults = [f for f in self.faults if not (f["service"] == service and f.get("version") == ch["ref"])]
+        chain = rollback_chain(self._changes, service, target_version)
+        versions = self.versions if chain[0]["kind"] == "deploy" else self.configs
+        if versions[service] != chain[-1]["ref"]:
+            raise ValueError("current version does not match recorded rollback history")
+        reverted = {change["ref"] for change in chain}
+        for change in chain:
+            change["rolled_back"] = True
+        versions[service] = target_version
+        self.faults = [f for f in self.faults if not (f["service"] == service and f.get("version") in reverted)]
         return {"ok": True, "detail": f"rolled {service} back to {target_version}"}

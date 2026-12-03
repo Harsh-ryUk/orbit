@@ -1,6 +1,10 @@
 """Hypothesis engine: generate competing causes, then try to disprove each with live telemetry."""
 import math
 
+from .action_evidence import (checkout_span, configuration_restart_conflict, configured_limit,
+                              deployment_cause, deployment_diagnosis, leak_diagnostic,
+                              lifecycle_span, memory_restart_conflict)
+
 CATEGORIES = ["deployment", "configuration", "database", "dependency", "network", "cache", "cpu", "memory"]
 CORE = {"deployment", "dependency", "database", "network"}  # always tested so they can be visibly disproved
 SIGNATURE = {"configuration": None, "cache": "cache_hit", "cpu": "cpu", "memory": "memory"}
@@ -16,9 +20,9 @@ def _find(anoms, metric, service=None):
     return next((a for a in anoms if a["metric"] == metric and (service is None or a["service"] == service)), None)
 
 
-def generate(anoms, changes):
-    metrics = {a["metric"] for a in anoms}
-    kinds = {c["kind"] for c in changes}
+def generate(anoms, changes, service=None):
+    metrics = {a["metric"] for a in anoms if service is None or a["service"] in (service, "redis")}
+    kinds = {c["kind"] for c in changes if service is None or c["service"] == service}
     cats = [c for c in CATEGORIES if c in CORE or (c == "configuration" and "config" in kinds)
             or (SIGNATURE.get(c) in metrics)]
     hs = [dict(category=c, description=DESC[c], score=0.0, tests=[]) for c in cats]
@@ -71,31 +75,52 @@ def _extra(cat, svc, changes, logs, tr):
     """Tests that use log signatures and trace comparisons. Keyword matching on signatures is deliberately
     simple (ponytail: let an LLM read the signatures when a provider is wired in)."""
     def L(*words):
-        return next((g for g in logs if any(w in g["template"].lower() for w in words)), None)
+        return next((g for g in logs if g["service"] == svc and any(w in g["template"].lower() for w in words)), None)
 
     def sig(g):
         return f"log signature x{g['count']}: {g['template']}" if g else "no matching log signature"
 
-    errs = tr["error_spans"] if tr else []
+    tr = tr if tr and tr.get("service") == svc else None
+    errs = [e for e in tr["error_spans"] if e.get("service", svc) == svc] if tr else []
     bn = tr["bottleneck"] if tr else None
+    if bn and bn.get("service", svc) != svc:
+        bn = None
     new = tr["new_ops"] if tr else []
     t = []
-    if cat == "deployment" and tr:
-        has = any(c["kind"] == "deploy" and c["service"] == svc for c in changes)
-        t.append(("a new code path (span) appears after the change", 2.0 if new and has else (-0.75 if has else 0.0),
-                  f"new operations in traces: {new}" if new else "no new operations in traces"))
+    if cat == "deployment":
+        releases = [c for c in changes if c["kind"] == "deploy" and c["service"] == svc]
+        cited = deployment_diagnosis(changes, logs, svc, tr)
+        earlier = next((evidence for c in reversed(releases[:-1])
+                        if (evidence := deployment_cause([c], logs, svc, tr))), None)
+        # Retain the older regression as a diagnosis, while remediation can
+        # only roll back a release it has evidence for.
+        if not cited and earlier:
+            t.append(("diagnostics identify an older release", 2.0, earlier))
+        t.append(("local diagnostics connect the fault to a deployment",
+                  2.0 if cited else -0.75 if releases and not earlier else 0.0,
+                  cited or "no causal evidence for a deployment"))
     elif cat == "configuration":
         e = next((e for e in errs if "timeout=" in (e["sample"] or "")), None)
         g = L("timeout=")
-        t.append(("errors cite a configured limit (timeout=)", 1.5 if e or g else 0.0, e["sample"] if e else sig(g)))
+        cited = configuration_restart_conflict(changes, logs, svc, tr) or configured_limit(changes, logs, svc, errs)
+        t.append(("errors cite a configured limit", 1.5 if cited or e or g else 0.0, cited or (e["sample"] if e else sig(g))))
     elif cat == "database":
-        pool = bn and bn["name"] == "db.pool.acquire" or any(e["name"] == "db.pool.acquire" for e in errs)
+        pool = (bn and checkout_span(bn)) or any(checkout_span(e) for e in errs)
+        checkout_names = {e["name"] for e in errs if checkout_span(e) or
+                          (e.get("kind") == "internal" and leak_diagnostic(e.get("sample") or ""))}
+        local_leak = any(g["service"] == svc and g.get("is_new") and leak_diagnostic(g.get("sample", g["template"])) for g in logs)
+        if local_leak:
+            checkout_names.update(e["name"] for e in errs if lifecycle_span(e))
+        new = [op for op in new if op not in checkout_names]
         if tr:
-            t.append(("db.pool.acquire is the latency bottleneck or failing", 1.0 if pool else -0.5,
+            t.append(("database checkout is the latency bottleneck or failing", 1.0 if pool else -0.5,
                       f"bottleneck {bn['name']} (+{bn['delta']:.2f}s)" if bn else "no bottleneck span"))
             t.append(("no new code path explains the pool pressure", 0.5 if not new else -1.0,
                       "traces use the same operations as baseline" if not new else f"new operations {new}"))
-        t.append(("logs show pool exhaustion", 1.0 if L("pool exhausted") else 0.0, sig(L("pool exhausted"))))
+        leak = next((g for g in logs if g["service"] == svc and g.get("is_new")
+                     and leak_diagnostic(g.get("sample", g["template"]))), None)
+        evidence = leak or L("pool exhausted")
+        t.append(("logs show a local leak or pool exhaustion", 1.0 if evidence else 0.0, sig(evidence)))
     elif cat == "dependency":
         e = next((e for e in errs if e["kind"] == "external" and "timeout=" not in (e["sample"] or "")), None)
         if tr:
@@ -113,6 +138,9 @@ def _extra(cat, svc, changes, logs, tr):
     elif cat == "memory":
         t.append(("logs show heap exhaustion / GC pressure", 1.5 if L("heap", "outofmemory", "gc overhead") else 0.0,
                   sig(L("heap", "outofmemory", "gc overhead"))))
+        reason, observed = memory_restart_conflict(changes, logs, svc, tr)
+        if reason:
+            t.append(("memory exhaustion is explained by a persistent change", -2.0, observed))
     elif cat == "cache":
         e = next((e for e in errs if e["kind"] == "cache"), None)
         if tr:

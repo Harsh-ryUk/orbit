@@ -11,10 +11,12 @@ from langgraph.graph import END, START, StateGraph
 
 from . import hypothesis as hyp
 from . import tools as toolbox
-from .agents import brief, deployment_agent, fmt, log_agent, metrics_agent, timeline, trace_agent
+from .action_evidence import action_supported, resolve_deployment
+from .agents import brief, deployment_agent, fault_service, fmt, log_agent, metrics_agent, timeline, trace_agent
 from .laya import HeuristicLaya
 from .policy import Policy
 from .rag import load_runbooks, retrieve
+from .rollbacks import release_identity, rollback_chain
 from .verify import verify
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -193,7 +195,15 @@ class Orbit:
                 S._ev(id, "logs", "signature", f"{g['service']} {g['level']} x{g['count']}{' (new)' if g['is_new'] else ''}: {g['sample']}")
             slo = [a for a in anoms if a["service"] != "redis" and a["metric"] in ("error_rate", "p95_latency")]
             focus = slo[0]["service"] if slo else st.get(id)["service"]   # the service that is hurting now (may differ from the first alert)
-            tr = trace_agent(tg, focus, onset)
+            tr = trace_agent(tg, focus, onset, changes)
+            owner = fault_service(focus, anoms, tr)
+            if owner != focus:
+                owner_trace = trace_agent(tg, owner, onset, changes)
+                if owner_trace:
+                    S.store.audit(incident_id=id, agent="attribution", decision=owner, previous_focus=focus,
+                                  rationale="downstream resource error corroborated by service-local anomalous metrics",
+                                  evidence=[e for e in tr["downstream_failures"] if e["service"] == owner])
+                    focus, tr = owner, owner_trace
             if tr:
                 bn = tr["bottleneck"]
                 S._ev(id, "traces", "summary", f"{tr['service']}: failing path {' -> '.join(tr['path']) or 'none'}; "
@@ -206,7 +216,7 @@ class Orbit:
             return {}
 
         def generate(s):
-            hs = hyp.generate(s["anomalies"], s["changes"])
+            hs = hyp.generate(s["anomalies"], s["changes"], service=s["focus"])
             S._set(s["incident_id"], "HYPOTHESIS_FORMED", hypotheses=hs)
             return dict(hypotheses=hs)
 
@@ -226,8 +236,10 @@ class Orbit:
             for h in hs[:3]:
                 for rb in retrieve(S.runbooks, h["category"]):
                     S._ev(id, "rag", "runbook", f"{rb['source']}: {rb['body']}", "medium")
-            symptoms = {a["metric"] for a in s["anomalies"]}
-            for m in st.similar(st.get(id)["service"], symptoms):
+            symptoms = {a["metric"] for a in s["anomalies"] if a["service"] in (s["focus"], "redis")}
+            for m in st.similar(s["focus"], symptoms):
+                if m["service"] != s["focus"]:
+                    continue  # another service's history does not corroborate this diagnosis
                 S._ev(id, "memory", "similar_incident", f"{m['incident_id']} (similarity {m['similarity']}): root cause "
                       f"{m['category']}, fixed by {m['remediation']}, result {m['result']}", "medium")
                 if m["result"] == "RECOVERED":  # history is evidence, a nudge, never an instruction
@@ -266,29 +278,57 @@ class Orbit:
             id, svc = s["incident_id"], s["focus"]
             cands = []
             for rank, h in enumerate(s["hypotheses"][:3], 1):
-                if h["confidence"] < 0.05:
+                if h["confidence"] < 0.05 or h["category"] != s["root_cause"]["category"]:
                     continue
                 kind = "config" if h["category"] == "configuration" else "deploy"
                 prev = next((c["previous"] for c in reversed(s["changes"]) if c["service"] == svc and c["kind"] == kind
                              and not c["rolled_back"]), None)
+                lineage = None
+                if h["category"] == "deployment":
+                    change, _ = resolve_deployment(s["changes"], s["logs"], svc, s["traces"])
+                    if change:
+                        prev = change["previous"]
+                        try:
+                            recorded = release_identity(rollback_chain(s["changes"], svc, prev))
+                            lineage = release_identity(rollback_chain(tg.changes(), svc, prev))
+                            if lineage != recorded or lineage[0] != release_identity([change])[0]:
+                                raise ValueError("deployment history differs from the diagnosed release lineage")
+                        except ValueError as e:
+                            S.store.audit(incident_id=id, agent="action_evidence", decision="REJECT_PROPOSAL",
+                                          action="rollback_deployment", category="deployment", service=svc, rationale=str(e))
+                            continue
                 for rb in retrieve(S.runbooks, h["category"]):
                     for line in rb["actions"]:
                         name, *kv = line.split()
                         params = {k: v.replace("$service", svc).replace("$previous_version", prev or "") for k, v in (x.split("=") for x in kv)}
                         if name in toolbox.TOOLS and all(params.values()):
+                            unsupported = action_supported(name, h["category"], svc, s["anomalies"], s["changes"], s["logs"], s["traces"])
+                            if unsupported:
+                                S.store.audit(incident_id=id, agent="action_evidence", decision="REJECT_PROPOSAL", action=name,
+                                              category=h["category"], service=svc, rationale=unsupported)
+                                continue
                             cands.append(dict(key=f"{name}:{sorted(params.items())}", tool=name, params=params,
-                                              label=toolbox.TOOLS[name].label, category=h["category"], rank=rank, runbook=rb["source"]))
+                                              label=toolbox.TOOLS[name].label, category=h["category"], rank=rank, runbook=rb["source"],
+                                              release_lineage=lineage))
             S._set(id, "REMEDIATION_PROPOSED")
             return dict(candidates=cands)
 
         def decide(s):
             id, rc = s["incident_id"], s["root_cause"]["confidence"]
             inc = st.get(id)
-            ctx = brief(inc["service"], inc["trigger"]["reason"], s["anomalies"], s["changes"], s["logs"], s["traces"], s["hypotheses"])
+            focus = s["focus"]
+            ctx = brief(focus, inc["trigger"]["reason"],
+                        [a for a in s["anomalies"] if a["service"] in (focus, "redis")],
+                        [c for c in s["changes"] if c["service"] == focus],
+                        [g for g in s["logs"] if g["service"] == focus], s["traces"], s["hypotheses"])
             a = S._decide(id, "action", dict(candidates=s["candidates"], tried=s["tried"], rca_confidence=rc, context=ctx))
             if a.label == toolbox.NO_ACTION:
                 return dict(selected_action=None, laya_decision=a.dict(), policy_decision=dict(decision="BLOCK", reasons=["no action"]), approval=None)
-            c = next(c for c in s["candidates"] if c["key"] not in s["tried"] and c["label"] == a.label)
+            c = next((c for c in s["candidates"] if c["key"] not in s["tried"] and c["label"] == a.label), None)
+            if c is None:
+                S.store.audit(incident_id=id, agent="action_evidence", decision="REJECT_MODEL_SELECTION",
+                              rationale="model selected an action outside the supported untried proposals", action=a.label)
+                return dict(selected_action=None, laya_decision=a.dict(), policy_decision=dict(decision="BLOCK", reasons=["unsupported model selection"]), approval=None)
             risk = S._decide(id, "risk", dict(tool=c["tool"], params=c["params"]))
             appr = S._decide(id, "approval", dict(risk=risk.label, confidence=a.confidence, context=ctx))
             pol = S.policy.decide(c["tool"], appr.label, rc)
@@ -296,12 +336,15 @@ class Orbit:
             rec = dict(id=f"A{len(st.get(id)['actions']) + 1}", action_type=c["tool"], parameters=c["params"], risk=risk.label,
                        approval_status="pending" if pol["decision"] == "HUMAN_APPROVAL" else "auto", execution_status="not_started",
                        executed_at=None, laya=a.dict(), policy=pol, attempt=s["iteration"])
+            if c.get("release_lineage"):
+                rec["release_lineage"] = c["release_lineage"]
             actions = st.get(id)["actions"]
             existing = next((action for action in actions if action.get("attempt") == s["iteration"]), None)
             if existing is not None:
                 # A proposal may commit before this node's checkpoint. Reuse that exact action.
                 if (existing["execution_status"] != "not_started" or existing["action_type"] != rec["action_type"]
-                        or existing["parameters"] != rec["parameters"] or existing["policy"] != pol):
+                        or existing["parameters"] != rec["parameters"] or existing["policy"] != pol
+                        or existing.get("release_lineage") != rec.get("release_lineage")):
                     raise ValueError("saved remediation proposal changed; manual review required")
                 rec = existing
             else:
@@ -350,6 +393,11 @@ class Orbit:
                 action.update(execution_status="running", execution_started_at=tg.now())
                 S._set(id, "EXECUTING", actions=inc["actions"])
                 try:
+                    if c.get("release_lineage"):
+                        params = c["params"]
+                        current = rollback_chain(tg.changes(), params["service"], params["target_version"])
+                        if release_identity(current) != c["release_lineage"]:
+                            raise ValueError("release history changed after proposal")
                     res = toolbox.run(tg, c["tool"], c["params"])
                 except Exception as e:  # a failed execution counts as a failed attempt, never a crash
                     res = dict(ok=False, detail=str(e))
@@ -394,7 +442,8 @@ class Orbit:
             now = inc["resolved_at"] if inc["resolved_at"] is not None else tg.now()
             mttr = now - inc["started_at"]
             S._set(id, "RECOVERED", resolved_at=now, mttr_s=mttr, final_status="RECOVERED")
-            st.remember(id, dict(incident_id=id, service=inc["service"], symptoms=sorted({a["metric"] for a in s["anomalies"]}),
+            st.remember(id, dict(incident_id=id, service=s["focus"],
+                                 symptoms=sorted({a["metric"] for a in s["anomalies"] if a["service"] in (s["focus"], "redis")}),
                                  category=s["root_cause"]["category"], root_cause=inc["root_cause"], remediation=c["tool"],
                                  result="RECOVERED", mttr=mttr))
             S._audit_once(f"{id}:recovered", incident_id=id, agent="memory", decision="stored", mttr_s=mttr)

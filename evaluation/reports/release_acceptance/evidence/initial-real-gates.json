@@ -1,0 +1,7 @@
+{
+  "authorization": false,
+  "restart_recovery": false,
+  "local_database_restart": true,
+  "passed": false,
+  "freeze_valid": true
+}

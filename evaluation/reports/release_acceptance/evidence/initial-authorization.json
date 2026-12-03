@@ -1,0 +1,67 @@
+{
+  "started_at": 1796288397.56364,
+  "checks": [
+    {
+      "name": "real telemetry detects bad deployment",
+      "passed": true,
+      "alert": [
+        "orders",
+        "orders.p95_latency 0.0975 -> 2.42"
+      ]
+    },
+    {
+      "name": "viewer signs in with correct permissions",
+      "passed": true
+    },
+    {
+      "name": "viewer session cookie is HttpOnly and SameSite strict",
+      "passed": true
+    },
+    {
+      "name": "operator signs in with correct permissions",
+      "passed": true
+    },
+    {
+      "name": "operator session cookie is HttpOnly and SameSite strict",
+      "passed": true
+    },
+    {
+      "name": "approver signs in with correct permissions",
+      "passed": true
+    },
+    {
+      "name": "approver session cookie is HttpOnly and SameSite strict",
+      "passed": true
+    },
+    {
+      "name": "incorrect password denied",
+      "passed": true
+    },
+    {
+      "name": "anonymous incident read denied",
+      "passed": true
+    },
+    {
+      "name": "operator investigates to policy-gated real rollback",
+      "passed": false
+    }
+  ],
+  "scenario_passed": false,
+  "data_dir": "data/auth_real/20261203T085957561961Z",
+  "source_fingerprint": {
+    "orbit/auth.py": "c8d8f59bbf1128bd13492f01b68aa4a1f282a1bd7eb45d14b2d54e85ad0952b1",
+    "orbit/api.py": "8dc65c4802ac28e55237ba94734d51e43bfb9f1df32c1889b7531559b236e2b6",
+    "orbit/graph.py": "32c8573cbe2e639b5352061b417f3fad0012f2f7633b5486b787b840bd177d20",
+    "orbit/store.py": "70dbbf4e32a565b034dab8aec11753ef5a866abafdd87e1e4779946e042da797",
+    "orbit/real.py": "bd96ac99a3d8a8c1a3f67cc28f6f8b99146416f6bc11d919002238f8275fb099",
+    "evaluation/auth_real.py": "0a92e30682f658c1d12373c2bbfefc0a0cbeafa88818dc617ef9afa878b1fb05",
+    "evaluation/restart_real.py": "bb560495009ad2540aaee3ed73cfb78c4b57f1b0f2a173b66afc366a9ad78ed9"
+  },
+  "docker_version": "29.7.2",
+  "cleanup_ok": true,
+  "error": "AssertionError: operator investigates to policy-gated real rollback",
+  "finished_at": 1796288687.1645162,
+  "existing_data_unchanged": true,
+  "tested_source_unchanged": true,
+  "passed": false
+}

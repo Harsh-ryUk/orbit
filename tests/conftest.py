@@ -31,3 +31,16 @@ def client_factory(auth_store):
     yield make
     for client in clients:
         client.close()
+
+
+@pytest.fixture
+def confirmed_pool_fault():
+    from simulator.sim import FaultSpec, register_fault
+
+    name = "test_confirmed_pool_leak"
+    register_fault(name, FaultSpec(
+        metrics=dict(error_rate=.31, p95_latency=2.1, db_pool=.97),
+        log=("ERROR", "Pool exhausted: orphaned_leases=6 req={rid}"),
+        spans=(("slow", "db.pool.acquire", 1.8), ("add", "Jdbc.getConnection", "db", 1.6, "checkout expired")),
+        fixed_by=("restart_service",)))
+    return name

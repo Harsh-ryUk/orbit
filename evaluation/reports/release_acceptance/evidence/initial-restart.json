@@ -1,0 +1,310 @@
+{
+  "started_at": 1796288687.3177652,
+  "cases": [
+    {
+      "name": "pending_approval_and_committed_result",
+      "passed": false,
+      "checks": [
+        {
+          "name": "real telemetry detected incident",
+          "passed": true,
+          "alert": [
+            "orders",
+            "orders.p95_latency 0.0967 -> 2.42"
+          ]
+        },
+        {
+          "name": "investigation checkpoint survived abrupt process exit",
+          "passed": true,
+          "checkpoint": {
+            "next": [
+              "timeline"
+            ],
+            "approval": null
+          }
+        },
+        {
+          "name": "real rollback requires human approval",
+          "passed": false,
+          "rca": {
+            "root_cause": "Database connection pool exhaustion on orders",
+            "category": "database",
+            "confidence": 0.7600662700035224,
+            "supporting_evidence": [
+              "db_pool 0% -> 100%",
+              "bottleneck db.pool.acquire (+0.75s)",
+              "traces use the same operations as baseline",
+              "log signature x516: PoolError: connection pool exhausted (max=<n>) req=<n>"
+            ],
+            "contradicting_evidence": [],
+            "affected_services": [
+              "orders"
+            ],
+            "timeline": [
+              {
+                "t": 1796288839.335532,
+                "event": "deploy orders v2.8.0 -> v2.8.1"
+              },
+              {
+                "t": 1796288849.329,
+                "event": "anomaly orders.db_pool 0 -> 1"
+              },
+              {
+                "t": 1796288849.329,
+                "event": "anomaly orders.p95_latency 0.0966 -> 2.42"
+              },
+              {
+                "t": 1796288859.329,
+                "event": "anomaly orders.error_rate 0 -> 0.505"
+              },
+              {
+                "t": 1796288975.217228,
+                "event": "incident detected"
+              }
+            ]
+          }
+        }
+      ],
+      "started_at": 1796288687.462395,
+      "incident_id": "INC-0001",
+      "error": "AssertionError: real rollback requires human approval",
+      "cleanup_ok": true,
+      "finished_at": 1796288978.86285
+    },
+    {
+      "name": "uncertain_command_outcome",
+      "passed": true,
+      "checks": [
+        {
+          "name": "real telemetry detected incident",
+          "passed": true,
+          "alert": [
+            "orders",
+            "orders.error_rate 0 -> 0.376"
+          ]
+        },
+        {
+          "name": "crash occurred after real restart command",
+          "passed": true
+        },
+        {
+          "name": "Loki retained local completed-owner heap evidence",
+          "passed": true,
+          "facts": [
+            {
+              "kind": "heap.retention",
+              "owner": "leaked_mem",
+              "quantity": 148897792
+            }
+          ]
+        },
+        {
+          "name": "uncertain real execution escalated instead of replayed",
+          "passed": true,
+          "reason": "execution outcome is unknown after interruption; manual reconciliation required"
+        },
+        {
+          "name": "terminal incident is unchanged after another SIGKILL",
+          "passed": true
+        },
+        {
+          "name": "duplicate approval rejected",
+          "passed": true
+        },
+        {
+          "name": "complete audit history verifies after process restarts",
+          "passed": true
+        },
+        {
+          "name": "exactly one actual remediation dispatch",
+          "passed": true,
+          "dispatches": [
+            {
+              "t": 1796289498.039295,
+              "pid": 63771,
+              "kind": "apply_begin",
+              "action": "restart_service",
+              "parameters": {
+                "service": "orders"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Docker lifecycle independently confirms one remediation",
+          "passed": true,
+          "event": "restart",
+          "count": 1
+        }
+      ],
+      "started_at": 1796288978.9840808,
+      "incident_id": "INC-0001",
+      "final_status": "ESCALATED",
+      "dispatch_count": 1,
+      "docker_events": [
+        {
+          "Type": "container",
+          "Action": "kill",
+          "Actor": {
+            "ID": "301fa5a29f1b31ac458f4588ff70db6a1184d921920655002c92e56972d43178",
+            "Attributes": {
+              "com.docker.compose.config-hash": "505d20ccb7997f9babcbb8eb51d89fe86ab189cefefad71b80482fb71cdb9aae",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:0a4e5aeed4b21424386490057c209dced92713b7837e8af5359776542ba84063",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit-release",
+              "com.docker.compose.project.config_files": "<orbit>/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "<orbit>/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": "127.0.0.1:18001",
+              "image": "orbit-release-orders",
+              "name": "orbit-release-orders-1",
+              "signal": "15"
+            }
+          },
+          "scope": "local",
+          "time": 1796289498,
+          "timeNano": 1796289498358645510
+        },
+        {
+          "Type": "container",
+          "Action": "stop",
+          "Actor": {
+            "ID": "301fa5a29f1b31ac458f4588ff70db6a1184d921920655002c92e56972d43178",
+            "Attributes": {
+              "com.docker.compose.config-hash": "505d20ccb7997f9babcbb8eb51d89fe86ab189cefefad71b80482fb71cdb9aae",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:0a4e5aeed4b21424386490057c209dced92713b7837e8af5359776542ba84063",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit-release",
+              "com.docker.compose.project.config_files": "<orbit>/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "<orbit>/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": "127.0.0.1:18001",
+              "image": "orbit-release-orders",
+              "name": "orbit-release-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1796289498,
+          "timeNano": 1796289498731955552
+        },
+        {
+          "Type": "container",
+          "Action": "die",
+          "Actor": {
+            "ID": "301fa5a29f1b31ac458f4588ff70db6a1184d921920655002c92e56972d43178",
+            "Attributes": {
+              "com.docker.compose.config-hash": "505d20ccb7997f9babcbb8eb51d89fe86ab189cefefad71b80482fb71cdb9aae",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:0a4e5aeed4b21424386490057c209dced92713b7837e8af5359776542ba84063",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit-release",
+              "com.docker.compose.project.config_files": "<orbit>/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "<orbit>/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": "127.0.0.1:18001",
+              "execDuration": "519",
+              "exitCode": "0",
+              "image": "orbit-release-orders",
+              "name": "orbit-release-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1796289498,
+          "timeNano": 1796289498733541552
+        },
+        {
+          "Type": "container",
+          "Action": "start",
+          "Actor": {
+            "ID": "301fa5a29f1b31ac458f4588ff70db6a1184d921920655002c92e56972d43178",
+            "Attributes": {
+              "com.docker.compose.config-hash": "505d20ccb7997f9babcbb8eb51d89fe86ab189cefefad71b80482fb71cdb9aae",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:0a4e5aeed4b21424386490057c209dced92713b7837e8af5359776542ba84063",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit-release",
+              "com.docker.compose.project.config_files": "<orbit>/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "<orbit>/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": "127.0.0.1:18001",
+              "image": "orbit-release-orders",
+              "name": "orbit-release-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1796289498,
+          "timeNano": 1796289498788328760
+        },
+        {
+          "Type": "container",
+          "Action": "restart",
+          "Actor": {
+            "ID": "301fa5a29f1b31ac458f4588ff70db6a1184d921920655002c92e56972d43178",
+            "Attributes": {
+              "com.docker.compose.config-hash": "505d20ccb7997f9babcbb8eb51d89fe86ab189cefefad71b80482fb71cdb9aae",
+              "com.docker.compose.container-number": "1",
+              "com.docker.compose.depends_on": "",
+              "com.docker.compose.image": "sha256:0a4e5aeed4b21424386490057c209dced92713b7837e8af5359776542ba84063",
+              "com.docker.compose.oneoff": "False",
+              "com.docker.compose.project": "orbit-release",
+              "com.docker.compose.project.config_files": "<orbit>/infra/docker/docker-compose.yml",
+              "com.docker.compose.project.working_dir": "<orbit>/infra/docker",
+              "com.docker.compose.replace": "orders-1",
+              "com.docker.compose.service": "orders",
+              "com.docker.compose.version": "5.4.0",
+              "desktop.docker.io/ports.scheme": "v2",
+              "desktop.docker.io/ports/8000/tcp": "127.0.0.1:18001",
+              "image": "orbit-release-orders",
+              "name": "orbit-release-orders-1"
+            }
+          },
+          "scope": "local",
+          "time": 1796289498,
+          "timeNano": 1796289498788404635
+        }
+      ],
+      "final_container": {
+        "id": "301fa5a29f1b31ac458f4588ff70db6a1184d921920655002c92e56972d43178",
+        "started_at": "2026-12-03T09:18:18.74494376Z",
+        "running": true
+      },
+      "mttr_s": null,
+      "cleanup_ok": true,
+      "finished_at": 1796289503.853611
+    }
+  ],
+  "data_dir": "data/restart_recovery/20261203T090447316826Z",
+  "docker_version": "29.7.2",
+  "versions": {
+    "langgraph": "1.2.13",
+    "langgraph-checkpoint-sqlite": "3.1.3"
+  },
+  "source_fingerprint": {
+    "orbit/graph.py": "32c8573cbe2e639b5352061b417f3fad0012f2f7633b5486b787b840bd177d20",
+    "orbit/store.py": "70dbbf4e32a565b034dab8aec11753ef5a866abafdd87e1e4779946e042da797",
+    "orbit/api.py": "8dc65c4802ac28e55237ba94734d51e43bfb9f1df32c1889b7531559b236e2b6",
+    "orbit/real.py": "bd96ac99a3d8a8c1a3f67cc28f6f8b99146416f6bc11d919002238f8275fb099",
+    "evaluation/restart_real.py": "bb560495009ad2540aaee3ed73cfb78c4b57f1b0f2a173b66afc366a9ad78ed9"
+  },
+  "finished_at": 1796289503.853626,
+  "existing_data_unchanged": true,
+  "passed": false
+}
