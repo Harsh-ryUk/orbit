@@ -6,5 +6,5 @@ actions:
 dangerous:
   - database_operation
 ---
-Pool utilization pinned near 100% without a recent change implies leaked connections. Restart the service to release them.
+Restart the application service only when its pool is saturated, its checkout spans fail, and its diagnostics confirm lost connection ownership. Escalate ambiguous exhaustion or a database-side failure.
 Never kill sessions or fail over the database automatically.

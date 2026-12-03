@@ -66,10 +66,13 @@ jobs:
     needs: python
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      ORBIT_BIND_HOST: 127.0.0.1
+      ORBIT_RELEASE_ACCEPTANCE: "1"
     strategy:
       fail-fast: false
       matrix:
-        suite: [auth_real, restart_real]
+        suite: [auth_real, restart_real, release_db_real]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -116,9 +119,15 @@ jobs:
                   time.sleep(5)
           PY
       - name: Run real authentication or restart recovery checks
+        if: matrix.suite != 'release_db_real'
         env:
           SUITE: ${{ matrix.suite }}
         run: python -m "evaluation.$SUITE" --report-root "artifacts/$SUITE"
+      - name: Verify database recovery and exactly one Docker restart
+        if: matrix.suite == 'release_db_real'
+        run: |
+          mkdir -p artifacts
+          python -m evaluation.release_db_real --out artifacts/database.json
       - name: Collect Docker diagnostics
         if: ${{ always() }}
         run: |

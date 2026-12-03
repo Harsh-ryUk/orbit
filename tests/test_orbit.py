@@ -57,19 +57,19 @@ def _blind(sim):
     return sim
 
 
-def test_traces_disambiguate_benign_deploy_from_db_leak():
+def test_db_exhaustion_distinguishes_decoy_deploy_but_lacks_leak_proof():
     _, _, inc = incident("db_exhaustion_decoy_deploy")
-    assert inc["rca"]["category"] == "database" and [a["action_type"] for a in inc["actions"]] == ["restart_service"]
+    assert inc["rca"]["category"] == "database" and inc["actions"] == [] and inc["final_status"] == "ESCALATED"
     assert any(e["source"] == "traces" for e in inc["evidence"]) and any(e["source"] == "logs" for e in inc["evidence"])
 
 
-def test_missing_logs_and_traces_degrade_to_metrics_only_and_replan():
+def test_missing_logs_and_traces_do_not_authorize_rollback():
     sim, orbit, inc = incident("db_exhaustion_decoy_deploy", sim=_blind(Sim()))
     while inc["status"] == "AWAITING_APPROVAL":
         inc = orbit.approve(inc["id"], "carol")
     assert not any(e["source"] in ("logs", "traces") for e in inc["evidence"])
-    assert [a["action_type"] for a in inc["actions"]] == ["rollback_deployment", "restart_service"]  # wrong first guess, then replan
-    assert inc["final_status"] == "RECOVERED"
+    assert inc["actions"] == []
+    assert inc["final_status"] == "ESCALATED"
 
 
 def test_log_and_trace_agents_find_what_changed():
@@ -162,11 +162,11 @@ def _drive(sim, orbit):
     return inc
 
 
-def test_two_simultaneous_faults_are_found_and_fixed_one_after_the_other():
+def test_two_simultaneous_faults_are_found_and_fixed_one_after_the_other(confirmed_pool_fault):
     sim = Sim(seed=3, noise=0.05)
     orbit = Orbit(sim, Store())
     sim.wait(1200)
-    sim.inject("db_exhaustion", "users")
+    sim.inject(confirmed_pool_fault, "users")
     sim.inject("memory_leak", "orders", delay=40)
     inc = _drive(sim, orbit)
     fixed = {(a["action_type"], a["parameters"].get("service")) for a in inc["actions"] if a["execution_status"] == "success"}

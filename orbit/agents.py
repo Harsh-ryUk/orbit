@@ -1,5 +1,6 @@
 """Evidence collection: anomaly rules, metrics agent, deployment agent, timeline."""
 import re
+from collections import Counter
 from statistics import mean, median
 
 from .store import redact
@@ -64,12 +65,15 @@ def metrics_agent(target):
 def deployment_agent(target, onset, window=1800):
     """Changes (deploys/config) in the `window` seconds before `onset`, with correlation strength."""
     out = []
-    for c in target.changes():
-        if c.get("rolled_back"):   # already undone: it cannot be the cause of what is happening now
-            continue
+    active = [c for c in target.changes() if not c.get("rolled_back")]
+    affected = {c["service"] for c in active if c["kind"] == "deploy" and 0 <= onset - c["t"] <= window}
+    for c in active:
         delta = onset - c["t"]
-        if -60 <= delta <= window:  # a change landing just after onset is still suspicious clock skew
-            out.append({**c, "delta_s": delta, "correlation": "HIGH" if delta <= 900 else "MEDIUM"})
+        # Keep later deployments in the lineage even when they cannot explain
+        # onset. A rollback across them needs evidence that the fault persists.
+        if -60 <= delta <= window or (delta < 0 and c["kind"] == "deploy" and c["service"] in affected):
+            correlation = "AFTER_ONSET" if delta < 0 else "HIGH" if delta <= 900 else "MEDIUM"
+            out.append({**c, "delta_s": delta, "correlation": correlation})
     return out
 
 
@@ -84,51 +88,129 @@ def _tmpl(msg):
     return _VAR.sub("<n>", msg)
 
 
+def _log_signature(record):
+    fact = record.get("evidence", {})
+    identity = tuple(sorted((key, value) for key, value in fact.items() if key not in {"quantity", "wait_ms", "held_pct"}))
+    return record["service"], _tmpl(record["msg"]), identity
+
+
 def log_agent(target, onset):
     """Group WARN+ logs around the incident into signatures (variable parts stripped); flag ones unseen in the baseline."""
     now = target.now()
-    seen = {(l["service"], _tmpl(l["msg"])) for l in target.logs(onset - 330, onset - 30)}
+    seen = {_log_signature(l) for l in target.logs(onset - 330, onset - 30)}
     groups = {}
     for l in target.logs(onset - 30, now):
         if l["level"] == "INFO":
             continue
-        t = _tmpl(l["msg"])
-        g = groups.setdefault((l["service"], l["level"], t), dict(service=l["service"], level=l["level"], template=t, count=0,
-                              first_seen=l["t"], sample=redact(l["msg"]), is_new=(l["service"], t) not in seen))
+        signature = _log_signature(l)
+        g = groups.setdefault((l["level"], signature), dict(service=l["service"], level=l["level"], template=signature[1], count=0,
+                              first_seen=l["t"], sample=redact(l["msg"]), is_new=signature not in seen))
+        if "evidence" in l:
+            g["evidence"] = l["evidence"]
         g["count"] += 1
     return sorted(groups.values(), key=lambda g: -g["count"])
 
 
-def _span_stats(traces):
+def _span_service(trace, span):
+    # Simulator spans inherit their trace's service; OTLP spans carry ownership.
+    return span.get("service", trace.get("service"))
+
+
+def _span_stats(traces, service=None):
     st = {}
     for tr in traces:
         for i, sp in enumerate(tr["spans"]):
-            d = st.setdefault(sp["name"], dict(kind=sp["kind"], root=i == 0, durs=[], errs=0, sample=None))
+            if service is not None and _span_service(tr, sp) != service:
+                continue
+            root = i == 0 if service is None else sp["kind"] == "server"
+            d = st.setdefault(sp["name"], dict(kind=sp["kind"], root=root, durs=[], errs=0, sample=None))
             d["durs"].append(sp["dur"])
+            fact = sp.get("evidence")
+            if fact and fact["kind"] == "release.path":
+                d.setdefault("release_paths", set()).add((fact["release"], fact["operation"]))
             if sp["err"]:
                 d["errs"] += 1
                 d["sample"] = sp["err"]
+                if "evidence" in sp:
+                    d["evidence"] = sp["evidence"]
     return st
 
 
-def trace_agent(target, service, onset):
+def _error_spans(stats, service):
+    return [dict(service=service, name=n, kind=d["kind"], rate=d["errs"] / len(d["durs"]), sample=d["sample"],
+                 **({"evidence": d["evidence"]} if "evidence" in d else {}))
+            for n, d in stats.items() if not d["root"] and d["errs"] / len(d["durs"]) >= 0.2]
+
+
+def fault_service(service, anomalies, summary):
+    """Follow a unique downstream resource failure corroborated by its own metrics.
+
+    A failed outbound call or a slow span alone does not establish fault ownership.
+    Ambiguous failures and services without matching telemetry retain the current focus.
+    """
+    if not summary:
+        return service
+    metrics = {(a["service"], a["metric"]) for a in anomalies}
+
+    def corroborated(span):
+        metric = {"db": "db_pool", "cache": "cache_hit"}.get(span["kind"])
+        return metric is not None and (span["service"], metric) in metrics
+
+    if any(corroborated(e) for e in summary["error_spans"]):
+        return service  # a local resource failure also exists; fix it before switching
+    owners = {e["service"] for e in summary.get("downstream_failures", []) if corroborated(e)}
+    return next(iter(owners)) if len(owners) == 1 else service
+
+
+def trace_agent(target, service, onset, changes=()):
     """Compare traces since onset with the pre-incident baseline: new operations, the latency bottleneck,
     failing spans, and a representative failing request path. None when there are no traces to compare."""
-    cur = target.traces(onset, target.now(), service)
+    now = target.now()
+    cur = target.traces(onset, now, service)
     base = target.traces(onset - 360, onset - 60, service)
     if not cur or not base:
         return None
-    c, b = _span_stats(cur), _span_stats(base)
-    root = next(n for n, d in c.items() if d["root"])
+    c, b = _span_stats(cur, service), _span_stats(base, service)
+    root = next((n for n, d in c.items() if d["root"]), None)
+    if root is None or not b:
+        return None  # no attributable local server/baseline: avoid borrowing another service's evidence
     root_delta = mean(c[root]["durs"]) - mean(b[root]["durs"]) if root in b else 0
     deltas = {n: mean(d["durs"]) - mean(b[n]["durs"]) for n, d in c.items() if n in b and not d["root"]}
     bn = max(deltas, key=deltas.get) if deltas and max(deltas.values()) > 0.05 else None   # no span got meaningfully slower: no bottleneck
-    errors = [dict(name=n, kind=d["kind"], rate=d["errs"] / len(d["durs"]), sample=d["sample"])
-              for n, d in c.items() if not d["root"] and d["errs"] / len(d["durs"]) >= 0.2]
-    failing = next((t for t in reversed(cur) if t["spans"][0]["err"]), None)
-    path = [x["name"] for x in failing["spans"] if x["err"] or x is failing["spans"][0]] if failing else []
-    return dict(service=service, n_traces=len(cur), new_ops=sorted(set(c) - set(b)), error_spans=errors, path=path,
-                bottleneck=dict(name=bn, kind=c[bn]["kind"], delta=deltas[bn], share=deltas[bn] / root_delta if root_delta > 0.05 else 0) if bn else None)
+    errors = _error_spans(c, service)
+    local = [[sp for sp in tr["spans"] if _span_service(tr, sp) == service] for tr in cur]
+    failing = next((spans for spans in reversed(local) if any(sp["kind"] == "server" and sp["err"] for sp in spans)), [])
+    path = [sp["name"] for sp in failing if sp["err"] or sp["kind"] == "server"]
+    # A service-filtered Tempo search can return a whole trace rooted at a caller.
+    # Without parent IDs, only root-owned traces prove that other services are downstream.
+    rooted = [tr for tr in cur if tr["spans"] and _span_service(tr, tr["spans"][0]) == service]
+    owners = {_span_service(tr, sp) for tr in rooted for sp in tr["spans"]} - {service, None, "?"}
+    downstream = [e for owner in sorted(owners) for e in _error_spans(_span_stats(rooted, owner), owner)]
+    new_ops = sorted(set(c) - set(b))
+    slow_new_internal = [name for name in new_ops if c[name]["kind"] == "internal" and not c[name]["root"]
+                         and root_delta > .15 and mean(c[name]["durs"]) >= max(.15, .5 * root_delta)]
+    # A slow operation can carry a repeated diagnostic even when too few
+    # requests fail for it to qualify as a representative error span.
+    slow_failure_samples = {name: redact(c[name]["sample"]) for name in slow_new_internal if c[name]["errs"] >= 2}
+    release_paths = {(release, operation) for name in slow_new_internal for release, operation in c[name].get("release_paths", ())
+                     if operation == name}
+    release_checkouts = []
+    deployments = [change for change in changes if change["service"] == service and change["kind"] == "deploy"]
+    get_checkouts = getattr(target, "release_checkouts", None)
+    if len(deployments) == 1 and get_checkouts:
+        release = deployments[0]
+        if release["delta_s"] >= 0:
+            observed = get_checkouts(max(onset, now - 90), now, service)
+            counts = Counter(fact["operation"] for fact in observed if fact["release"] == release["ref"] and fact["operation"] not in b)
+            release_checkouts = [dict(release=release["ref"], operation=operation, count=count)
+                                 for operation, count in sorted(counts.items()) if count >= 2]
+            release_paths.update((case["release"], case["operation"]) for case in release_checkouts)
+            new_ops = sorted(set(new_ops) | {case["operation"] for case in release_checkouts})
+    return dict(service=service, n_traces=len(cur), new_ops=new_ops, error_spans=errors, path=path,
+                slow_new_internal=slow_new_internal, slow_failure_samples=slow_failure_samples, downstream_failures=downstream,
+                release_paths=[dict(release=release, operation=operation) for release, operation in sorted(release_paths)],
+                release_checkouts=release_checkouts,
+                bottleneck=dict(service=service, name=bn, kind=c[bn]["kind"], delta=deltas[bn], share=deltas[bn] / root_delta if root_delta > 0.05 else 0) if bn else None)
 
 
 def timeline(anoms, changes, now, logs=()):

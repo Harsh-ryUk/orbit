@@ -1,0 +1,114 @@
+{
+  "seed": "simulated persisted rollback proposal",
+  "api_target": "real",
+  "checks": [
+    {
+      "name": "unauthorized decision denied",
+      "phase": "before_process_restart",
+      "role": "anonymous",
+      "approved": true,
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "before_process_restart",
+      "role": "anonymous",
+      "approved": false,
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "before_process_restart",
+      "role": "viewer",
+      "approved": true,
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "before_process_restart",
+      "role": "viewer",
+      "approved": false,
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "before_process_restart",
+      "role": "operator",
+      "approved": true,
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "before_process_restart",
+      "role": "operator",
+      "approved": false,
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "pending checkpoint persisted",
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "after_process_restart",
+      "role": "anonymous",
+      "approved": true,
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "after_process_restart",
+      "role": "anonymous",
+      "approved": false,
+      "status": 401,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "after_process_restart",
+      "role": "viewer",
+      "approved": true,
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "after_process_restart",
+      "role": "viewer",
+      "approved": false,
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "after_process_restart",
+      "role": "operator",
+      "approved": true,
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "unauthorized decision denied",
+      "phase": "after_process_restart",
+      "role": "operator",
+      "approved": false,
+      "status": 403,
+      "passed": true
+    },
+    {
+      "name": "real API rejection recorded with no dispatch or container change",
+      "passed": true
+    },
+    {
+      "name": "audit chain valid",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "real telemetry detected the users checkout failure",
+      "passed": true,
+      "alert": [
+        "users",
+        "users.p95_latency 0.00483 -> 2.42"
+      ]
+    },
+    {
+      "name": "Tempo preserved completed-owner retention on a failed local checkout",
+      "passed": true,
+      "checkout_errors": [
+        {
+          "service": "users",
+          "name": "db.pool.acquire",
+          "kind": "db",
+          "rate": 1.0,
+          "sample": "RuntimeError: PoolError: connection pool exhausted (max=4)",
+          "evidence": {
+            "kind": "db.retention",
+            "owner": "leaked_conns",
+            "quantity": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "real users pool recovered and passed verification",
+      "passed": true,
+      "recovery": [
+        {
+          "metric": "users.p95_latency",
+          "baseline": 0.0048253968253968256,
+          "before_value": 2.425,
+          "after_value": 0.006199999999999995,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        },
+        {
+          "metric": "users.db_pool",
+          "baseline": 0.0,
+          "before_value": 1.0,
+          "after_value": 0.0,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        },
+        {
+          "metric": "users.error_rate",
+          "baseline": 0.0,
+          "before_value": 1.0,
+          "after_value": 0.0,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        }
+      ]
+    },
+    {
+      "name": "only the users restart was dispatched",
+      "passed": true,
+      "dispatches": [
+        {
+          "t": 1796289728.795083,
+          "pid": 64288,
+          "kind": "apply_begin",
+          "action": "restart_service",
+          "parameters": {
+            "service": "users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Docker independently confirms one users restart",
+      "passed": true,
+      "count": 1
+    },
+    {
+      "name": "database investigation audit chain verifies",
+      "passed": true
+    }
+  ],
+  "final_status": "RECOVERED",
+  "dispatch_count": 1,
+  "elapsed_s": 124.93628692626953
+}

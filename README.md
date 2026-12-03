@@ -123,6 +123,11 @@ Not built: SSO/OIDC, MFA, live voice, real-time push.
 
 ## Pipeline (LangGraph, `orbit/graph.py`)
 
+Evidence is scoped to the service being diagnosed: log signatures, span statistics, hypothesis candidates, incident memory, and decision
+context retain service ownership. A caller incident can shift focus to a downstream resource failure when traces and that service's metrics
+corroborate it. Ambiguous attribution retains the current focus. The [release acceptance report](evaluation/reports/release_acceptance/final-decision.md)
+records real Docker checks for approvals, rollback recovery, duplicate prevention, and verified database-pool recovery.
+
 intake → triage (Laya severity) → collect (metrics, deployment, **log**, **trace** agents) → timeline → generate hypotheses →
 **test hypotheses against live telemetry** → RAG (runbooks + incident memory) → RCA → remediation candidates →
 Laya action/risk/approval → **policy gate** → [human approval] → execute → **verify recovery** → memory | replan | escalate.

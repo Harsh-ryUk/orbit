@@ -1,0 +1,14 @@
+{
+  "decision": "SHIP",
+  "frozen_docker_scenarios_passed": 4,
+  "previous_frozen_docker_scenarios_passed": 3,
+  "scenarios_reused": 3,
+  "scenarios_rerun": 1,
+  "docker_confirmed_commands": 4,
+  "duplicate_docker_commands": 0,
+  "authorization_assertions": 44,
+  "database_assertions": 6,
+  "frozen_docker_assertions": 71,
+  "freeze_valid": true,
+  "prior_candidate_product_source_unchanged": true
+}

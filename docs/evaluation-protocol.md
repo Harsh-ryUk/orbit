@@ -60,3 +60,46 @@ Cross-author validation (fit on the development scenarios plus one author's set,
 89-90.5%, across prior strengths 0.5 to 2.0; the same fit gains 2-3 points on its own training data. So the learned weights were **not adopted**: the failures are missing discriminating
 evidence (mild faults, config changes that mimic resource faults, decoys), not mis-set weights. Further tuning of weights on simulator data would mostly add overfitting.
 Aggregate of the current system over all 194 simulator scenarios (partly in-sample, shown only as a reference): root cause 89%, handled 86%, 8% of incidents with a wrong action, 29% recovered with no human, 0/28 false alarms.
+
+## Set 3: frozen wrong-action reduction experiment (2026-12-02)
+
+An isolated author created 100 new scenarios without diagnosis/code/result access: 20 single, 20 decoy, 20 combined, 20 unfamiliar and
+20 healthy controls. The [authoring record](heldout3-authoring.md) documents its read boundary, mechanical validation and limitations.
+Both before and after implementations, the corpus and scoring were frozen before the first evaluation. The counts in this section come from that first look.
+
+Wrong-action incidents fell from 14/80 to 1/80 and autonomous wrong actions from 13 to 0. Correct handling fell from 42/80 to 26/80;
+recovery fell from 32/70 to 16/70. Root-cause correctness was 64/80 for both, with no false alarms on 20 controls, authorization violations,
+audit failures or evaluation errors. This is a safety–coverage trade-off, not evidence of an overall performance improvement. The stricter
+action guards remain experimental and were not pushed as a default upgrade.
+
+The set is now spent for future tuning. Development results (194 seen scenarios: wrong-action incidents 14/166 to 0/166) must not replace
+the fresh held-out results above. Future model/prompt/guard changes require a new frozen held-out suite to support a fresh claim.
+
+## Release acceptance
+
+The [release lock](../evaluation/reports/release_acceptance/acceptance.docker-events.lock.json) records the source, test inputs, and pass criteria.
+The 56 previously evaluated cases are a regression replay. Each previous recovery must survive, and every replay must
+preserve the wrong-action, authorization, detector, and verification checks. The Docker checks independently cover role-based
+approve and reject, a recovered rollback, an interrupted investigation, a pending approval, a persisted execution result,
+an uncertain restart that must never replay, and a confirmed local database leak that must recover. The real scenarios run
+serially because they reset the same reference applications. They use fresh test databases and the `orbit-release` Compose project.
+
+### Structured telemetry
+
+The reference services emit typed OpenTelemetry attributes. Tempo spans take ownership from the `service.name` resource.
+Loki logs take ownership from the `service_name` stream. Diagnostic fields supply values for the owning service only.
+
+| `orbit.evidence.kind` | Additional `orbit.evidence.*` attributes |
+| --- | --- |
+| `db.retention` | `owner` names the local registry, `owner_state` is `completed`, and `quantity` counts retained checked-out connections. |
+| `heap.retention` | `owner` names the local registry, `owner_state` is `completed`, and `quantity` counts retained bytes. |
+| `release.path` | `release` identifies the release and `operation` names the internal span carrying the attributes. |
+| `release.checkout` | `release` and `operation` identify the holder. `wait_ms` is the failed checkout's wait and `held_pct` is the share of pool connection time this path occupied during the wait. |
+
+ORBIT decodes dotted OTLP keys and their underscore-normalized Loki equivalents. A retention fact requires a positive integer
+and an identified completed owner. The pool-restart check also requires local pool pressure and a failed or stalled checkout,
+with no competing cause. For the structured rollback path, ORBIT retrieves failed local checkout spans separately from general
+diagnostic traces. Two distinct recent traces must identify the same newly observed operation and the exact recorded release.
+Each checkout must have waited at least 900 ms while that operation occupied at least 80% of the local pool's connection time.
+Local leak or remote database diagnostics block this attribution. Legacy diagnostic messages remain readable. Policy still decides
+whether execution needs approval, and recovery still depends on post-action telemetry.

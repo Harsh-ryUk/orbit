@@ -13,8 +13,12 @@ from pathlib import Path
 
 import httpx
 
+from .rollbacks import rollback_chain
+from .telemetry import evidence_fields
+
 ROOT = Path(__file__).resolve().parent.parent
-COMPOSE = ["docker", "compose", "-p", "orbit", "-f", str(ROOT / "infra/docker/docker-compose.yml")]
+COMPOSE_PROJECT = os.environ.get("ORBIT_COMPOSE_PROJECT", "orbit")
+COMPOSE = ["docker", "compose", "-p", COMPOSE_PROJECT, "-f", str(ROOT / "infra/docker/docker-compose.yml")]
 APPS = {"orders": 18001, "payments": 18002, "users": 18003, "external": 18004}
 MONITORED = ["orders", "payments", "users"]
 W = "30s"  # rate window; scrape interval is 5s
@@ -100,17 +104,36 @@ class RealTarget:
         for st in r:
             lab = st["stream"]
             lvl = _LEVELS.get(lab.get("severity_text", "INFO").upper(), "INFO")
-            for ns, line in st["values"]:
+            for ns, line, *metadata in st["values"]:
                 head, _, rest = line.partition(" ")
-                out.append(dict(t=int(ns) / 1e9, service=lab.get("service_name"), level=lvl, msg=rest if head in _LEVELS else line))
+                attributes = metadata[0] if metadata and isinstance(metadata[0], dict) else {}
+                record = dict(t=int(ns) / 1e9, service=lab.get("service_name"), level=lvl, msg=rest if head in _LEVELS else line)
+                out.append(evidence_fields(record, {**lab, **attributes}))
         return sorted(out, key=lambda l: l["t"])
 
     def traces(self, since, until, service=None, limit=60):
         q = '{ span.orbit.kind = "server" }' if service is None else f'{{ resource.service.name = "{service}" && span.orbit.kind = "server" }}'
-        r = self.http.get(f"{self.tempo}/api/search", params=dict(q=q, start=int(since), end=int(until), limit=limit)).json().get("traces", [])
+        return self._search_traces(q, since, until, service, limit)
+
+    def release_checkouts(self, since, until, service):
+        query = f'{{ resource.service.name = {json.dumps(service)} && span.orbit.evidence.kind = "release.checkout" }}'
+        traces = self._search_traces(query, since, until, service, limit=12)
+        # Count each trace once even if Tempo returns additional spans for other services.
+        checkouts = []
+        for trace in traces:
+            for span in trace["spans"]:
+                fact = span.get("evidence", {})
+                if (span["service"] == service and span["kind"] == "db" and span["name"] == "db.pool.acquire"
+                        and span["err"] and fact.get("kind") == "release.checkout"):
+                    checkouts.append(fact)
+                    break
+        return checkouts
+
+    def _search_traces(self, query, since, until, service, limit):
+        r = self.http.get(f"{self.tempo}/api/search", params=dict(q=query, start=int(since), end=int(until), limit=limit)).json().get("traces", [])
         with ThreadPoolExecutor(8) as ex:
-            full = list(ex.map(lambda t: self._trace(t["traceID"]), r))
-        return [self._convert(f, service) for f in full if f]
+            full = list(ex.map(self._trace, dict.fromkeys(t["traceID"] for t in r)))
+        return [trace for f in full if f and (trace := self._convert(f, service))]
 
     def _trace(self, tid):
         r = self.http.get(f"{self.tempo}/api/traces/{tid}")
@@ -121,15 +144,22 @@ class RealTarget:
         """Tempo/OTLP JSON -> ORBIT trace {t, service, spans[{name, kind, dur, err, service}]}, root span first."""
         spans = []
         for b in doc.get("batches", []):
-            svc = next((a["value"]["stringValue"] for a in b["resource"]["attributes"] if a["key"] == "service.name"), "?")
+            svc = next((a["value"].get("stringValue") for a in b.get("resource", {}).get("attributes", ())
+                        if a["key"] == "service.name"), None)
             for ss in b.get("scopeSpans") or b.get("instrumentationLibrarySpans") or []:
                 for sp in ss["spans"]:
-                    at = {a["key"]: next(iter(a["value"].values())) for a in sp.get("attributes", [])}
+                    at = {a["key"]: next(iter(a["value"].values()), None) for a in sp.get("attributes", [])}
                     st = sp.get("status", {})
                     bad = st.get("code") in (2, "STATUS_CODE_ERROR")
                     t0, t1 = int(sp["startTimeUnixNano"]), int(sp["endTimeUnixNano"])
-                    spans.append(dict(name=sp["name"], kind=at.get("orbit.kind", "internal"), dur=(t1 - t0) / 1e9, service=svc, _t=t0,
-                                      err=(st.get("message") or "error") if bad else None, _root=not sp.get("parentSpanId")))
+                    kind = {2: "server", "SPAN_KIND_SERVER": "server", 3: "client", "SPAN_KIND_CLIENT": "client"}.get(sp.get("kind"), "internal")
+                    if any(k in at for k in ("db.system", "db.system.name", "db.client.connection.pool.name")):
+                        kind = "db"
+                    record = dict(name=sp["name"], kind=at.get("orbit.kind", kind), dur=(t1 - t0) / 1e9, service=svc, _t=t0,
+                                  err=(st.get("message") or "error") if bad else None, _root=not sp.get("parentSpanId"))
+                    spans.append(evidence_fields(record, at))
+        if not spans:
+            return None
         spans.sort(key=lambda s: (not s["_root"], s["_t"]))
         root = spans[0]
         return dict(t=root["_t"] / 1e9, service=service or root["service"],
@@ -197,6 +227,22 @@ class RealTarget:
         else:
             raise ValueError(f"unsupported fault {name}")
 
+    def heal(self, name, service="orders"):
+        """End a fault that inject() started (for transient blips). Chaos tooling, like inject()."""
+        if name in ("bad_deploy", "config_regression"):
+            kind = "deploy" if name == "bad_deploy" else "config"
+            ch = next(c for c in reversed(self.state["changes"]) if c["service"] == service and c["kind"] == kind and not c["rolled_back"])
+            self._do_rollback_deployment(service, ch["previous"])
+        elif name in ("db_exhaustion", "memory_leak"):
+            self._fault(service, "db_leak" if name == "db_exhaustion" else "mem_leak", on=False)
+            self._recreate(service)   # leaked connections/memory are only released by a restart
+        elif name == "redis_down":
+            self._dc("start", "redis")
+        elif name == "dependency_down":
+            self._fault("external", "down", on=False)
+        else:
+            raise ValueError(f"unsupported fault {name}")
+
     def benign_deploy(self, service, version="v2.7.9"):
         self._change(service, "deploy", version)
         self._recreate(service)
@@ -236,12 +282,13 @@ class RealTarget:
 
     def _do_rollback_deployment(self, service, target_version):
         self._check(service)
-        ch = next((c for c in reversed(self.state["changes"]) if c["service"] == service and c["previous"] == target_version
-                   and not c["rolled_back"]), None)
-        if ch is None:
-            raise ValueError(f"no change on {service} to roll back to {target_version}")
-        ch["rolled_back"] = True
-        self.state["versions" if ch["kind"] == "deploy" else "configs"][service] = target_version
+        chain = rollback_chain(self.state["changes"], service, target_version)
+        versions = self.state["versions" if chain[0]["kind"] == "deploy" else "configs"]
+        if versions[service] != chain[-1]["ref"]:
+            raise ValueError("current version does not match recorded rollback history")
+        for change in chain:
+            change["rolled_back"] = True
+        versions[service] = target_version
         self._save()
         self._recreate(service)
         return {"ok": True, "detail": f"rolled {service} back to {target_version}"}

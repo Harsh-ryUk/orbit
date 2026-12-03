@@ -1,0 +1,77 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "name": "real telemetry detected the users checkout failure",
+      "passed": true,
+      "alert": [
+        "users",
+        "users.error_rate 0 -> 1"
+      ]
+    },
+    {
+      "name": "Tempo preserved completed-owner retention on a failed local checkout",
+      "passed": true,
+      "checkout_errors": [
+        {
+          "service": "users",
+          "name": "db.pool.acquire",
+          "kind": "db",
+          "rate": 1.0,
+          "sample": "RuntimeError: PoolError: connection pool exhausted (max=4)",
+          "evidence": {
+            "kind": "db.retention",
+            "owner": "leaked_conns",
+            "quantity": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "real users pool recovered and passed verification",
+      "passed": true,
+      "recovery": [
+        {
+          "metric": "users.db_pool",
+          "baseline": 0.0,
+          "before_value": 1.0,
+          "after_value": 0.0,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        },
+        {
+          "metric": "users.error_rate",
+          "baseline": 0.0,
+          "before_value": 1.0,
+          "after_value": 0.0,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        },
+        {
+          "metric": "users.p95_latency",
+          "baseline": 0.008628434065934065,
+          "before_value": 2.425,
+          "after_value": 0.00937962962962963,
+          "threshold": "healthy",
+          "status": "RECOVERED"
+        }
+      ]
+    },
+    {
+      "name": "only the users restart was dispatched",
+      "passed": true,
+      "dispatches": [
+        {
+          "t": 1796292262.5692291,
+          "pid": 68509,
+          "kind": "apply_begin",
+          "action": "restart_service",
+          "parameters": {
+            "service": "users"
+          }
+        }
+      ]
+    }
+  ],
+  "error": "TimeoutExpired: Command '['docker', 'events', '--since', '1796292262', '--until', '1796292910', '--filter', 'type=container', '--filter', 'label=com.docker.compose.project=orbit-release', '--filter', 'label=com.docker.compose.service=users', '--format', '{{json .}}']' timed out after 60 seconds"
+}

@@ -82,12 +82,15 @@ def test_attempt_cap_is_enforced_even_if_laya_says_continue():
     class AlwaysContinue(HeuristicLaya):
         def _escalation(self, **_):
             return "CONTINUE", 0.99, "keep going"
-    sim = Sim()
-    sim.logs = sim.traces = lambda *a, **k: []                              # blind: first guess (rollback) is wrong
+    class IneffectiveRollback(Sim):
+        def _do_rollback_deployment(self, service, target_version):
+            return {"ok": True, "detail": "rollback did not clear the fault"}
+
+    sim = IneffectiveRollback()
     orbit = Orbit(sim, Store(), laya=AlwaysContinue())
     orbit.policy.cfg["max_attempts"] = 1
     sim.wait(1200)
-    SC["db_exhaustion_decoy_deploy"].setup(sim)
+    sim.inject("bad_deploy", "orders")
     while not detect(sim):
         sim.wait(5)
     s, why = detect(sim)
