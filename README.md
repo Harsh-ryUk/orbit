@@ -22,6 +22,22 @@ Authenticated API demo: `POST /api/sim/inject {"name":"bad_deploy","delay":228}`
 API requests use the session cookie from `/api/auth/login`; writes also require its returned `csrf_token` in `X-CSRF-Token`.
 Use the actual proposed action ID. The approval actor is taken from the signed-in user; request bodies cannot supply a `by` or `role`.
 
+## First-pass RCA benchmark
+
+ORBIT compares recent and earlier service-level symptoms to keep a fading disturbance from drawing attention away from an ongoing fault.
+The published release and updated candidate were scored on the same **100 fresh, frozen simulator faults**. Each score uses the first audited
+cause category, including missed or unknown diagnoses in the denominator.
+
+| Measure | Published baseline | Updated candidate |
+|---|---:|---:|
+| First-pass root-cause analysis accuracy | 80/100 | **95/100** |
+| Correct first diagnosis with transient distractors | 31/40 | **39/40** |
+| Verified recoveries among fixable cases | 45/68 | **54/68** |
+| Wrong-action, unauthorized, or duplicate dispatches | 0/45 | **0/54** |
+
+The candidate preserved all 80 prior correct diagnoses and denied 132/132 viewer or operator approval or rejection attempts in the simulator harness.
+The suite uses 24 synthetic mechanism profiles. [Frozen protocol, case-level results, and replay commands](evaluation/reports/rca_transient_20261209/report.md).
+
 ## Verified release results
 
 | Check | Result |

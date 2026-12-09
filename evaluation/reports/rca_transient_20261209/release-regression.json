@@ -1,0 +1,18 @@
+{
+  "suite": "Regression replay of 56 previously evaluated simulator scenarios",
+  "passed": true,
+  "scenarios": 56,
+  "recovered": 29,
+  "fixable": 36,
+  "previous_recoveries": 21,
+  "lost_recoveries": [],
+  "wrong_actions": 0,
+  "dispatches": 29,
+  "false_alarms": 0,
+  "missed_faults": 0,
+  "unauthorized_executions": 0,
+  "errors": 0,
+  "failed_audit_verifications": 0,
+  "recovered_with_active_faults": 0,
+  "freeze_valid": true
+}

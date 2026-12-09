@@ -62,6 +62,81 @@ def metrics_agent(target):
     return sorted(out, key=lambda a: a["onset"])
 
 
+_SLO_METRICS = {"error_rate", "p95_latency"}
+
+
+def _trend_windows(target):
+    now = target.now()
+    rows = target.history()
+    return ([values for ts, values in rows if now - 50 <= ts <= now - 25],
+            [values for ts, values in rows if now - 20 <= ts <= now])
+
+
+def _trend(windows, key):
+    earlier, recent = ([values[key] for values in window if key in values] for window in windows)
+    return (median(earlier), median(recent)) if min(len(earlier), len(recent)) >= 2 else None
+
+
+def diagnosis_scope(target, anomalies, incident_service):
+    """Set aside a fading service only when a competing SLO breach is still persisting."""
+    slo = [a for a in anomalies if a["service"] != "redis" and a["metric"] in _SLO_METRICS]
+    focus = slo[0]["service"] if slo else incident_service
+    services = {a["service"] for a in slo}
+    if len(services) < 2:
+        return focus, anomalies, set()
+
+    windows = _trend_windows(target)
+    recovering, persistent = set(), set()
+    services_with_resource_breaches = {a["service"] for a in anomalies if a["metric"] not in _SLO_METRICS}
+    for service in services:
+        directions = []
+        for a in (a for a in slo if a["service"] == service):
+            observed = _trend(windows, (service, a["metric"]))
+            if observed is None:
+                directions.append("unknown")
+                continue
+            earlier, recent = observed
+            previous_excess = earlier - a["baseline"]
+            recent_excess = recent - a["baseline"]
+            if previous_excess > 0 and recent_excess <= .7 * previous_excess:
+                directions.append("recovering")
+            elif RULES[a["metric"]][0](recent, a["baseline"]) and recent_excess >= .9 * previous_excess:
+                directions.append("persistent")
+            else:
+                directions.append("unknown")
+        if service not in services_with_resource_breaches and all(direction == "recovering" for direction in directions):
+            recovering.add(service)
+        if "persistent" in directions:
+            persistent.add(service)
+    if not recovering or not persistent:
+        return focus, anomalies, set()
+    focus = next(a["service"] for a in slo if a["service"] in persistent) if focus in recovering else focus
+    return focus, [a for a in anomalies if a["service"] not in recovering], recovering
+
+
+def approaching_saturation(target, service, anomalies):
+    """Offer diagnostic evidence for a rising local resource before it breaches."""
+    now = target.now()
+    if not any(a["service"] == service and a["metric"] in _SLO_METRICS and now - a["onset"] >= 50
+               for a in anomalies):
+        return []
+    windows = _trend_windows(target)
+    breached = {a["metric"] for a in anomalies if a["service"] == service}
+    evidence = []
+    for metric in ("cpu", "memory"):
+        if metric in breached:
+            continue
+        key = (service, metric)
+        observed = _trend(windows, key)
+        if observed is None:
+            continue
+        earlier, recent = observed
+        if recent >= .8 and recent - earlier >= .08:
+            evidence.append(dict(service=service, metric=metric, baseline=earlier, current=recent,
+                                 provisional=True))
+    return evidence
+
+
 def deployment_agent(target, onset, window=1800):
     """Changes (deploys/config) in the `window` seconds before `onset`, with correlation strength."""
     out = []

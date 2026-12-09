@@ -1,0 +1,3683 @@
+[
+  {
+    "id": "rca26-001",
+    "category": "deployment",
+    "profile": "invoice_decoder",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 135233028,
+    "noise": 0.07,
+    "pre_fault_seconds": 175,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.294,
+        "p95_latency": 1.26
+      },
+      "log": [
+        "ERROR",
+        "BillingEnvelope.decode rejects missing currency_code after rollout of version v9.10.1 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "BillingEnvelope.decode",
+          "internal",
+          0.8,
+          "schema revision rejects previously valid payload"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.10.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-002",
+    "category": "configuration",
+    "profile": "dispatch_timeout",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 503378415,
+    "noise": 0.07,
+    "pre_fault_seconds": 115,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3256,
+        "p95_latency": 1.584
+      },
+      "log": [
+        "ERROR",
+        "request reached configured timeout=0.40s while dispatch was in progress req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "UpstreamDispatch.send",
+          "external",
+          0.4,
+          "ReadTimeout at configured timeout=0.40s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.40s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-003",
+    "category": "database",
+    "profile": "abandoned_checkout",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 2266860995,
+    "noise": 0.07,
+    "pre_fault_seconds": 180,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.4,
+        "p95_latency": 2.2,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "local pool inventory: request context closed and 9 connections remain borrowed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.3,
+          "checkout timed out waiting for a connection"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-004",
+    "category": "memory",
+    "profile": "retained_import_rows",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 1135637885,
+    "noise": 0.07,
+    "pre_fault_seconds": 115,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.37,
+        "p95_latency": 2.0,
+        "memory": 0.99
+      },
+      "log": [
+        "ERROR",
+        "heap profile: local worker registry retains import rows after the owning requests completed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ImportJournal.flush",
+          "internal",
+          1.3,
+          "allocator cannot reserve new request pages"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-005",
+    "category": "cpu",
+    "profile": "compression_queue",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 1588317694,
+    "noise": 0.015,
+    "pre_fault_seconds": 50,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.29,
+        "p95_latency": 1.8,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "all workers remain runnable while compression consumes the process CPU quota req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ArchiveCompressor.encode",
+          "internal",
+          1.1,
+          "worker execution queue full"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-006",
+    "category": "cache",
+    "profile": "policy_cache_stale",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 553610772,
+    "noise": 0.07,
+    "pre_fault_seconds": 95,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.203,
+        "p95_latency": 1.26,
+        "cache_hit": 0.12
+      },
+      "log": [
+        "ERROR",
+        "policy cache contains obsolete account schema keys; remote cache ping succeeds req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PolicyCache.lookup",
+          "cache",
+          0.9,
+          "cached policy revision rejected"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "clear_cache"
+      ]
+    },
+    "expected_action": "clear_cache"
+  },
+  {
+    "id": "rca26-007",
+    "category": "dependency",
+    "profile": "provider_unavailable",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 1917427281,
+    "noise": 0.04,
+    "pre_fault_seconds": 135,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.46,
+        "p95_latency": 1.5,
+        "dep_error_rate": 0.93
+      },
+      "log": [
+        "ERROR",
+        "tax provider returned HTTP 503 during tax quote req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "TaxProvider.quote",
+          "external",
+          0.7,
+          "503 upstream unavailable"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-008",
+    "category": "network",
+    "profile": "egress_roundtrip",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 240053536,
+    "noise": 0.015,
+    "pre_fault_seconds": 45,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.16,
+        "p95_latency": 2.3,
+        "upstream_latency": 1.2
+      },
+      "log": [
+        "ERROR",
+        "edge round-trip time increased; provider returned successful responses req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "Egress.socketRead",
+          "external",
+          1.4,
+          "socket read deadline elapsed"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-009",
+    "category": "deployment",
+    "profile": "query_fanout",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3137385112,
+    "noise": 0.015,
+    "pre_fault_seconds": 175,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.308,
+        "p95_latency": 2.2,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "SegmentIndex.expand introduced by version v9.18.1 pins a connection across each fanout req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SegmentIndex.expand",
+          "internal",
+          1.6,
+          "fanout exceeds checkout budget"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.18.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-010",
+    "category": "configuration",
+    "profile": "checkout_budget",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 130604086,
+    "noise": 0.04,
+    "pre_fault_seconds": 85,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.238,
+        "p95_latency": 1.19,
+        "db_pool": 0.95
+      },
+      "log": [
+        "ERROR",
+        "checkout wait exceeded effective timeout=0.10s req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "HikariPool.getConnection",
+          "db",
+          0.1,
+          "connection checkout exceeded timeout=0.10s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.10s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-011",
+    "category": "database",
+    "profile": "cancelled_borrowers",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 2791332415,
+    "noise": 0.04,
+    "pre_fault_seconds": 110,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.238,
+        "p95_latency": 1.75,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "completed borrower census: 7 abandoned connections from cancelled requests, none returned req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "HikariPool.getConnection",
+          "db",
+          1.6,
+          "all pooled connections are checked out"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-012",
+    "category": "memory",
+    "profile": "retained_quote_buffers",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 623490661,
+    "noise": 0.04,
+    "pre_fault_seconds": 85,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2464,
+        "p95_latency": 1.584,
+        "memory": 0.98
+      },
+      "log": [
+        "ERROR",
+        "process heap roots: completed quote jobs retain buffers in the worker cache req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "QuoteBuffer.release",
+          "internal",
+          0.9,
+          "payload finalizer cannot allocate"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-013",
+    "category": "cpu",
+    "profile": "aggregation_quota",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 2654119262,
+    "noise": 0.015,
+    "pre_fault_seconds": 160,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.26,
+        "p95_latency": 2.4,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "container CPU throttling increased during pricing aggregation req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RateAggregator.compute",
+          "internal",
+          1.8,
+          "work delayed in scheduler queue"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-014",
+    "category": "cache",
+    "profile": "isolated_cache_timeout",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 322282217,
+    "noise": 0.07,
+    "pre_fault_seconds": 70,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3344,
+        "p95_latency": 1.936,
+        "cache_hit": 0.08
+      },
+      "log": [
+        "ERROR",
+        "local client cache queue stalled while remote backend responds to health checks req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "FeatureCache.get",
+          "cache",
+          1.2,
+          "cache client request deadline exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "clear_cache"
+      ]
+    },
+    "expected_action": "clear_cache"
+  },
+  {
+    "id": "rca26-015",
+    "category": "dependency",
+    "profile": "provider_rate_limited",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 1797098114,
+    "noise": 0.07,
+    "pre_fault_seconds": 170,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3256,
+        "p95_latency": 1.408,
+        "dep_error_rate": 0.82
+      },
+      "log": [
+        "ERROR",
+        "external carrier returned HTTP 429 and a Retry-After header req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CarrierRates.quote",
+          "external",
+          0.9,
+          "HTTP 429 from carrier"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-016",
+    "category": "network",
+    "profile": "retransmitted_tcp",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 2492526234,
+    "noise": 0.04,
+    "pre_fault_seconds": 100,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.161,
+        "p95_latency": 1.96,
+        "upstream_latency": 1.05
+      },
+      "log": [
+        "ERROR",
+        "TCP retransmission counters spiked on the uplink across connections req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "Transport.socketWrite",
+          "external",
+          1.6,
+          "transport write stalled"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-017",
+    "category": "deployment",
+    "profile": "retained_render_tree",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 1966581405,
+    "noise": 0.07,
+    "pre_fault_seconds": 135,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.189,
+        "p95_latency": 1.47,
+        "memory": 0.98
+      },
+      "log": [
+        "ERROR",
+        "version v9.26.1 introduced RenderArchive.save which retains finished render trees req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RenderArchive.save",
+          "internal",
+          1.2,
+          "release render archive has no eviction"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.26.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-018",
+    "category": "configuration",
+    "profile": "response_budget",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3192389526,
+    "noise": 0.04,
+    "pre_fault_seconds": 135,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.4,
+        "p95_latency": 2.4,
+        "dep_error_rate": 0.22
+      },
+      "log": [
+        "ERROR",
+        "caller terminated the response after the configured timeout=0.75s elapsed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ResponseReader.awaitHeaders",
+          "external",
+          0.75,
+          "ReadTimeout timeout=0.75s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.75s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-019",
+    "category": "database",
+    "profile": "remote_primary_lock",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 2240012586,
+    "noise": 0.07,
+    "pre_fault_seconds": 135,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3696,
+        "p95_latency": 2.376,
+        "db_pool": 0.94
+      },
+      "log": [
+        "ERROR",
+        "primary database lock wait on ledger reconciliation transaction req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "LedgerStore.execute",
+          "db",
+          2.0,
+          "lock wait on remote database primary"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-020",
+    "category": "memory",
+    "profile": "active_export_memory",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 580059734,
+    "noise": 0.015,
+    "pre_fault_seconds": 165,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.252,
+        "p95_latency": 1.4,
+        "memory": 0.99
+      },
+      "log": [
+        "ERROR",
+        "live export owners are running; active work accounts for the memory budget req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ExportSerializer.encode",
+          "internal",
+          1.1,
+          "allocation limit reached while live export runs"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-021",
+    "category": "cpu",
+    "profile": "signature_workers",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3569474483,
+    "noise": 0.015,
+    "pre_fault_seconds": 105,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.105,
+        "p95_latency": 1.54,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "signature verification worker backlog exceeds available cores req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SignatureWorker.verify",
+          "internal",
+          1.7,
+          "worker queue deadline exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-022",
+    "category": "cache",
+    "profile": "redis_unavailable",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "redis",
+    "decoy_service": "payments",
+    "seed": 1593219004,
+    "noise": 0.015,
+    "pre_fault_seconds": 170,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.119,
+        "p95_latency": 0.91,
+        "cache_hit": 0.03,
+        "redis_up": 0.0
+      },
+      "log": [
+        "ERROR",
+        "ConnectionRefusedError: redis:6379 rejected client connection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CacheCluster.read",
+          "cache",
+          0.8,
+          "connection refused by redis"
+        ]
+      ],
+      "scope": "all",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-023",
+    "category": "dependency",
+    "profile": "provider_gateway_error",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 1223414676,
+    "noise": 0.04,
+    "pre_fault_seconds": 60,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.294,
+        "p95_latency": 1.47,
+        "dep_error_rate": 0.91
+      },
+      "log": [
+        "ERROR",
+        "identity provider returned HTTP 502 on token introspection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "IdentityProvider.introspect",
+          "external",
+          1.3,
+          "502 upstream bad gateway"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-024",
+    "category": "network",
+    "profile": "cross_zone_route",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 787660350,
+    "noise": 0.015,
+    "pre_fault_seconds": 100,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.07,
+        "p95_latency": 1.75,
+        "upstream_latency": 0.98
+      },
+      "log": [
+        "ERROR",
+        "upstream health checks succeeded; path to the remote zone took longer req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "NetworkBridge.exchange",
+          "external",
+          1.5,
+          "route round-trip budget exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-025",
+    "category": "deployment",
+    "profile": "invoice_decoder",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 1994138974,
+    "noise": 0.015,
+    "pre_fault_seconds": 170,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.42,
+        "p95_latency": 1.8
+      },
+      "log": [
+        "ERROR",
+        "BillingEnvelope.decode rejects missing currency_code after rollout of version v9.34.1 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "BillingEnvelope.decode",
+          "internal",
+          0.8,
+          "schema revision rejects previously valid payload"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.34.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-026",
+    "category": "configuration",
+    "profile": "dispatch_timeout",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 312975989,
+    "noise": 0.07,
+    "pre_fault_seconds": 170,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3256,
+        "p95_latency": 1.584
+      },
+      "log": [
+        "ERROR",
+        "request reached configured timeout=0.40s while dispatch was in progress req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "UpstreamDispatch.send",
+          "external",
+          0.4,
+          "ReadTimeout at configured timeout=0.40s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.40s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-027",
+    "category": "database",
+    "profile": "abandoned_checkout",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 184286159,
+    "noise": 0.04,
+    "pre_fault_seconds": 170,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.28,
+        "p95_latency": 1.54,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "local pool inventory: request context closed and 9 connections remain borrowed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.3,
+          "checkout timed out waiting for a connection"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-028",
+    "category": "memory",
+    "profile": "retained_import_rows",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 1886446606,
+    "noise": 0.04,
+    "pre_fault_seconds": 80,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.37,
+        "p95_latency": 2.0,
+        "memory": 0.99
+      },
+      "log": [
+        "ERROR",
+        "heap profile: local worker registry retains import rows after the owning requests completed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ImportJournal.flush",
+          "internal",
+          1.3,
+          "allocator cannot reserve new request pages"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-029",
+    "category": "cpu",
+    "profile": "compression_queue",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 486959478,
+    "noise": 0.015,
+    "pre_fault_seconds": 140,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.203,
+        "p95_latency": 1.26,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "all workers remain runnable while compression consumes the process CPU quota req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ArchiveCompressor.encode",
+          "internal",
+          1.1,
+          "worker execution queue full"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-030",
+    "category": "cache",
+    "profile": "policy_cache_stale",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 2324264043,
+    "noise": 0.04,
+    "pre_fault_seconds": 55,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.203,
+        "p95_latency": 1.26,
+        "cache_hit": 0.12
+      },
+      "log": [
+        "ERROR",
+        "policy cache contains obsolete account schema keys; remote cache ping succeeds req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PolicyCache.lookup",
+          "cache",
+          0.9,
+          "cached policy revision rejected"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "clear_cache"
+      ]
+    },
+    "expected_action": "clear_cache"
+  },
+  {
+    "id": "rca26-031",
+    "category": "dependency",
+    "profile": "provider_unavailable",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3305622933,
+    "noise": 0.07,
+    "pre_fault_seconds": 100,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.322,
+        "p95_latency": 1.05,
+        "dep_error_rate": 0.93
+      },
+      "log": [
+        "ERROR",
+        "tax provider returned HTTP 503 during tax quote req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "TaxProvider.quote",
+          "external",
+          0.7,
+          "503 upstream unavailable"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-032",
+    "category": "network",
+    "profile": "egress_roundtrip",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 606019425,
+    "noise": 0.04,
+    "pre_fault_seconds": 180,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.112,
+        "p95_latency": 1.61,
+        "upstream_latency": 0.84
+      },
+      "log": [
+        "ERROR",
+        "edge round-trip time increased; provider returned successful responses req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "Egress.socketRead",
+          "external",
+          1.4,
+          "socket read deadline elapsed"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-033",
+    "category": "deployment",
+    "profile": "query_fanout",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 727660893,
+    "noise": 0.07,
+    "pre_fault_seconds": 160,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.35,
+        "p95_latency": 2.5,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "SegmentIndex.expand introduced by version v9.42.1 pins a connection across each fanout req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SegmentIndex.expand",
+          "internal",
+          1.6,
+          "fanout exceeds checkout budget"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.42.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-034",
+    "category": "configuration",
+    "profile": "checkout_budget",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 4041532987,
+    "noise": 0.04,
+    "pre_fault_seconds": 145,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.34,
+        "p95_latency": 1.7,
+        "db_pool": 0.95
+      },
+      "log": [
+        "ERROR",
+        "checkout wait exceeded effective timeout=0.10s req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "HikariPool.getConnection",
+          "db",
+          0.1,
+          "connection checkout exceeded timeout=0.10s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.10s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-035",
+    "category": "database",
+    "profile": "cancelled_borrowers",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3539556043,
+    "noise": 0.07,
+    "pre_fault_seconds": 110,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.34,
+        "p95_latency": 2.5,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "completed borrower census: 7 abandoned connections from cancelled requests, none returned req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "HikariPool.getConnection",
+          "db",
+          1.6,
+          "all pooled connections are checked out"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-036",
+    "category": "memory",
+    "profile": "retained_quote_buffers",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 1904987321,
+    "noise": 0.04,
+    "pre_fault_seconds": 120,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.196,
+        "p95_latency": 1.26,
+        "memory": 0.98
+      },
+      "log": [
+        "ERROR",
+        "process heap roots: completed quote jobs retain buffers in the worker cache req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "QuoteBuffer.release",
+          "internal",
+          0.9,
+          "payload finalizer cannot allocate"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-037",
+    "category": "cpu",
+    "profile": "aggregation_quota",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 132335672,
+    "noise": 0.015,
+    "pre_fault_seconds": 75,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.26,
+        "p95_latency": 2.4,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "container CPU throttling increased during pricing aggregation req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RateAggregator.compute",
+          "internal",
+          1.8,
+          "work delayed in scheduler queue"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-038",
+    "category": "cache",
+    "profile": "isolated_cache_timeout",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 980539359,
+    "noise": 0.07,
+    "pre_fault_seconds": 95,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3344,
+        "p95_latency": 1.936,
+        "cache_hit": 0.08
+      },
+      "log": [
+        "ERROR",
+        "local client cache queue stalled while remote backend responds to health checks req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "FeatureCache.get",
+          "cache",
+          1.2,
+          "cache client request deadline exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "clear_cache"
+      ]
+    },
+    "expected_action": "clear_cache"
+  },
+  {
+    "id": "rca26-039",
+    "category": "dependency",
+    "profile": "provider_rate_limited",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 2362760362,
+    "noise": 0.015,
+    "pre_fault_seconds": 125,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.259,
+        "p95_latency": 1.12,
+        "dep_error_rate": 0.82
+      },
+      "log": [
+        "ERROR",
+        "external carrier returned HTTP 429 and a Retry-After header req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CarrierRates.quote",
+          "external",
+          0.9,
+          "HTTP 429 from carrier"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-040",
+    "category": "network",
+    "profile": "retransmitted_tcp",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3822433909,
+    "noise": 0.04,
+    "pre_fault_seconds": 155,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2024,
+        "p95_latency": 2.464,
+        "upstream_latency": 1.32
+      },
+      "log": [
+        "ERROR",
+        "TCP retransmission counters spiked on the uplink across connections req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "Transport.socketWrite",
+          "external",
+          1.6,
+          "transport write stalled"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-041",
+    "category": "deployment",
+    "profile": "retained_render_tree",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 3470258917,
+    "noise": 0.07,
+    "pre_fault_seconds": 105,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.189,
+        "p95_latency": 1.47,
+        "memory": 0.98
+      },
+      "log": [
+        "ERROR",
+        "version v9.50.1 introduced RenderArchive.save which retains finished render trees req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RenderArchive.save",
+          "internal",
+          1.2,
+          "release render archive has no eviction"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.50.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-042",
+    "category": "configuration",
+    "profile": "response_budget",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 4195379584,
+    "noise": 0.04,
+    "pre_fault_seconds": 70,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.28,
+        "p95_latency": 1.68,
+        "dep_error_rate": 0.22
+      },
+      "log": [
+        "ERROR",
+        "caller terminated the response after the configured timeout=0.75s elapsed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ResponseReader.awaitHeaders",
+          "external",
+          0.75,
+          "ReadTimeout timeout=0.75s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.75s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-043",
+    "category": "database",
+    "profile": "remote_primary_lock",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 2433350073,
+    "noise": 0.04,
+    "pre_fault_seconds": 65,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.294,
+        "p95_latency": 1.89,
+        "db_pool": 0.94
+      },
+      "log": [
+        "ERROR",
+        "primary database lock wait on ledger reconciliation transaction req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "LedgerStore.execute",
+          "db",
+          2.0,
+          "lock wait on remote database primary"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-044",
+    "category": "memory",
+    "profile": "active_export_memory",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 3298514676,
+    "noise": 0.015,
+    "pre_fault_seconds": 125,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.252,
+        "p95_latency": 1.4,
+        "memory": 0.99
+      },
+      "log": [
+        "ERROR",
+        "live export owners are running; active work accounts for the memory budget req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ExportSerializer.encode",
+          "internal",
+          1.1,
+          "allocation limit reached while live export runs"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-045",
+    "category": "cpu",
+    "profile": "signature_workers",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 4001530742,
+    "noise": 0.04,
+    "pre_fault_seconds": 100,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.105,
+        "p95_latency": 1.54,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "signature verification worker backlog exceeds available cores req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SignatureWorker.verify",
+          "internal",
+          1.7,
+          "worker queue deadline exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-046",
+    "category": "cache",
+    "profile": "redis_unavailable",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "redis",
+    "decoy_service": "users",
+    "seed": 2973519999,
+    "noise": 0.07,
+    "pre_fault_seconds": 105,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.17,
+        "p95_latency": 1.3,
+        "cache_hit": 0.03,
+        "redis_up": 0.0
+      },
+      "log": [
+        "ERROR",
+        "ConnectionRefusedError: redis:6379 rejected client connection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CacheCluster.read",
+          "cache",
+          0.8,
+          "connection refused by redis"
+        ]
+      ],
+      "scope": "all",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-047",
+    "category": "dependency",
+    "profile": "provider_gateway_error",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 783958857,
+    "noise": 0.07,
+    "pre_fault_seconds": 85,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3696,
+        "p95_latency": 1.848,
+        "dep_error_rate": 0.91
+      },
+      "log": [
+        "ERROR",
+        "identity provider returned HTTP 502 on token introspection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "IdentityProvider.introspect",
+          "external",
+          1.3,
+          "502 upstream bad gateway"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-048",
+    "category": "network",
+    "profile": "cross_zone_route",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 433231936,
+    "noise": 0.07,
+    "pre_fault_seconds": 65,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.07,
+        "p95_latency": 1.75,
+        "upstream_latency": 0.98
+      },
+      "log": [
+        "ERROR",
+        "upstream health checks succeeded; path to the remote zone took longer req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "NetworkBridge.exchange",
+          "external",
+          1.5,
+          "route round-trip budget exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-049",
+    "category": "deployment",
+    "profile": "invoice_decoder",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 4265160380,
+    "noise": 0.015,
+    "pre_fault_seconds": 125,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.42,
+        "p95_latency": 1.8
+      },
+      "log": [
+        "ERROR",
+        "BillingEnvelope.decode rejects missing currency_code after rollout of version v9.58.1 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "BillingEnvelope.decode",
+          "internal",
+          0.8,
+          "schema revision rejects previously valid payload"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.58.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-050",
+    "category": "configuration",
+    "profile": "dispatch_timeout",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 3203644552,
+    "noise": 0.07,
+    "pre_fault_seconds": 165,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3256,
+        "p95_latency": 1.584
+      },
+      "log": [
+        "ERROR",
+        "request reached configured timeout=0.40s while dispatch was in progress req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "UpstreamDispatch.send",
+          "external",
+          0.4,
+          "ReadTimeout at configured timeout=0.40s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.40s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-051",
+    "category": "database",
+    "profile": "abandoned_checkout",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 905595592,
+    "noise": 0.07,
+    "pre_fault_seconds": 90,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.28,
+        "p95_latency": 1.54,
+        "db_pool": 0.99
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.3,
+          "checkout timed out waiting for a connection"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-052",
+    "category": "memory",
+    "profile": "retained_import_rows",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 2804713077,
+    "noise": 0.07,
+    "pre_fault_seconds": 135,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3256,
+        "p95_latency": 1.76,
+        "memory": 0.99
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "ImportJournal.flush",
+          "internal",
+          1.3,
+          "allocator cannot reserve new request pages"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-053",
+    "category": "cpu",
+    "profile": "compression_queue",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 1681814907,
+    "noise": 0.04,
+    "pre_fault_seconds": 55,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.203,
+        "p95_latency": 1.26,
+        "cpu": 1.0
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "ArchiveCompressor.encode",
+          "internal",
+          1.1,
+          "worker execution queue full"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-054",
+    "category": "cache",
+    "profile": "policy_cache_stale",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 1656180580,
+    "noise": 0.07,
+    "pre_fault_seconds": 80,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2552,
+        "p95_latency": 1.584,
+        "cache_hit": 0.12
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "PolicyCache.lookup",
+          "cache",
+          0.9,
+          "cached policy revision rejected"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "clear_cache"
+      ]
+    },
+    "expected_action": "clear_cache"
+  },
+  {
+    "id": "rca26-055",
+    "category": "dependency",
+    "profile": "provider_unavailable",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3165148461,
+    "noise": 0.07,
+    "pre_fault_seconds": 115,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.46,
+        "p95_latency": 1.5,
+        "dep_error_rate": 0.93
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "TaxProvider.quote",
+          "external",
+          0.7,
+          "503 upstream unavailable"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-056",
+    "category": "network",
+    "profile": "egress_roundtrip",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 1046349456,
+    "noise": 0.07,
+    "pre_fault_seconds": 50,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.16,
+        "p95_latency": 2.3,
+        "upstream_latency": 1.2
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "Egress.socketRead",
+          "external",
+          1.4,
+          "socket read deadline elapsed"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-057",
+    "category": "deployment",
+    "profile": "query_fanout",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 1880117571,
+    "noise": 0.07,
+    "pre_fault_seconds": 50,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.308,
+        "p95_latency": 2.2,
+        "db_pool": 0.99
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "SegmentIndex.expand",
+          "internal",
+          1.6,
+          "fanout exceeds checkout budget"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.66.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-058",
+    "category": "configuration",
+    "profile": "checkout_budget",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 4140830933,
+    "noise": 0.015,
+    "pre_fault_seconds": 150,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.238,
+        "p95_latency": 1.19,
+        "db_pool": 0.95
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "HikariPool.getConnection",
+          "db",
+          0.1,
+          "connection checkout exceeded timeout=0.10s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.10s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-059",
+    "category": "database",
+    "profile": "cancelled_borrowers",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 700429156,
+    "noise": 0.015,
+    "pre_fault_seconds": 60,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.238,
+        "p95_latency": 1.75,
+        "db_pool": 0.99
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "HikariPool.getConnection",
+          "db",
+          1.6,
+          "all pooled connections are checked out"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-060",
+    "category": "memory",
+    "profile": "retained_quote_buffers",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 892900211,
+    "noise": 0.07,
+    "pre_fault_seconds": 75,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.28,
+        "p95_latency": 1.8,
+        "memory": 0.98
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "QuoteBuffer.release",
+          "internal",
+          0.9,
+          "payload finalizer cannot allocate"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-061",
+    "category": "cpu",
+    "profile": "aggregation_quota",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 4262891829,
+    "noise": 0.04,
+    "pre_fault_seconds": 125,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.26,
+        "p95_latency": 2.4,
+        "cpu": 1.0
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "RateAggregator.compute",
+          "internal",
+          1.8,
+          "work delayed in scheduler queue"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-062",
+    "category": "cache",
+    "profile": "isolated_cache_timeout",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 1761764638,
+    "noise": 0.015,
+    "pre_fault_seconds": 160,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3344,
+        "p95_latency": 1.936,
+        "cache_hit": 0.08
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "FeatureCache.get",
+          "cache",
+          1.2,
+          "cache client request deadline exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "clear_cache"
+      ]
+    },
+    "expected_action": "clear_cache"
+  },
+  {
+    "id": "rca26-063",
+    "category": "dependency",
+    "profile": "provider_rate_limited",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 274756527,
+    "noise": 0.04,
+    "pre_fault_seconds": 85,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3256,
+        "p95_latency": 1.408,
+        "dep_error_rate": 0.82
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "CarrierRates.quote",
+          "external",
+          0.9,
+          "HTTP 429 from carrier"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-064",
+    "category": "network",
+    "profile": "retransmitted_tcp",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 2373299897,
+    "noise": 0.07,
+    "pre_fault_seconds": 80,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.161,
+        "p95_latency": 1.96,
+        "upstream_latency": 1.05
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "Transport.socketWrite",
+          "external",
+          1.6,
+          "transport write stalled"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-065",
+    "category": "deployment",
+    "profile": "retained_render_tree",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 696648286,
+    "noise": 0.015,
+    "pre_fault_seconds": 45,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2376,
+        "p95_latency": 1.848,
+        "memory": 0.98
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "RenderArchive.save",
+          "internal",
+          1.2,
+          "release render archive has no eviction"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.74.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-066",
+    "category": "configuration",
+    "profile": "response_budget",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 1879428335,
+    "noise": 0.04,
+    "pre_fault_seconds": 130,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.4,
+        "p95_latency": 2.4,
+        "dep_error_rate": 0.22
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "ResponseReader.awaitHeaders",
+          "external",
+          0.75,
+          "ReadTimeout timeout=0.75s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.75s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-067",
+    "category": "database",
+    "profile": "remote_primary_lock",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 3006929809,
+    "noise": 0.04,
+    "pre_fault_seconds": 125,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.42,
+        "p95_latency": 2.7,
+        "db_pool": 0.94
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "LedgerStore.execute",
+          "db",
+          2.0,
+          "lock wait on remote database primary"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-068",
+    "category": "memory",
+    "profile": "active_export_memory",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 186287518,
+    "noise": 0.04,
+    "pre_fault_seconds": 85,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.252,
+        "p95_latency": 1.4,
+        "memory": 0.99
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "ExportSerializer.encode",
+          "internal",
+          1.1,
+          "allocation limit reached while live export runs"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-069",
+    "category": "cpu",
+    "profile": "signature_workers",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 333563694,
+    "noise": 0.07,
+    "pre_fault_seconds": 175,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.132,
+        "p95_latency": 1.936,
+        "cpu": 1.0
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "SignatureWorker.verify",
+          "internal",
+          1.7,
+          "worker queue deadline exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-070",
+    "category": "cache",
+    "profile": "redis_unavailable",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "redis",
+    "decoy_service": "users",
+    "seed": 3851465583,
+    "noise": 0.07,
+    "pre_fault_seconds": 160,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.1496,
+        "p95_latency": 1.144,
+        "cache_hit": 0.03,
+        "redis_up": 0.0
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "CacheCluster.read",
+          "cache",
+          0.8,
+          "connection refused by redis"
+        ]
+      ],
+      "scope": "all",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-071",
+    "category": "dependency",
+    "profile": "provider_gateway_error",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 183486234,
+    "noise": 0.07,
+    "pre_fault_seconds": 90,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.42,
+        "p95_latency": 2.1,
+        "dep_error_rate": 0.91
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "IdentityProvider.introspect",
+          "external",
+          1.3,
+          "502 upstream bad gateway"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-072",
+    "category": "network",
+    "profile": "cross_zone_route",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 2972347131,
+    "noise": 0.07,
+    "pre_fault_seconds": 150,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.07,
+        "p95_latency": 1.75,
+        "upstream_latency": 0.98
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "NetworkBridge.exchange",
+          "external",
+          1.5,
+          "route round-trip budget exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-073",
+    "category": "deployment",
+    "profile": "invoice_decoder",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 3921353067,
+    "noise": 0.015,
+    "pre_fault_seconds": 110,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.294,
+        "p95_latency": 1.26
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "BillingEnvelope.decode",
+          "internal",
+          0.8,
+          "schema revision rejects previously valid payload"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.82.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-074",
+    "category": "configuration",
+    "profile": "dispatch_timeout",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 2829966153,
+    "noise": 0.07,
+    "pre_fault_seconds": 155,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.37,
+        "p95_latency": 1.8
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "UpstreamDispatch.send",
+          "external",
+          0.4,
+          "ReadTimeout at configured timeout=0.40s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.40s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-075",
+    "category": "database",
+    "profile": "abandoned_checkout",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 2185300168,
+    "noise": 0.04,
+    "pre_fault_seconds": 130,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.352,
+        "p95_latency": 1.936,
+        "db_pool": 0.99
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.3,
+          "checkout timed out waiting for a connection"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-076",
+    "category": "memory",
+    "profile": "retained_import_rows",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 838729743,
+    "noise": 0.04,
+    "pre_fault_seconds": 105,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.37,
+        "p95_latency": 2.0,
+        "memory": 0.99
+      },
+      "log": [
+        "ERROR",
+        "heap profile: local worker registry retains import rows after the owning requests completed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ImportJournal.flush",
+          "internal",
+          1.3,
+          "allocator cannot reserve new request pages"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-077",
+    "category": "cpu",
+    "profile": "compression_queue",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 4208991613,
+    "noise": 0.04,
+    "pre_fault_seconds": 130,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.29,
+        "p95_latency": 1.8,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "all workers remain runnable while compression consumes the process CPU quota req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ArchiveCompressor.encode",
+          "internal",
+          1.1,
+          "worker execution queue full"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-078",
+    "category": "cache",
+    "profile": "policy_cache_stale",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3341316683,
+    "noise": 0.015,
+    "pre_fault_seconds": 55,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.29,
+        "p95_latency": 1.8,
+        "cache_hit": 0.12
+      },
+      "log": [
+        "ERROR",
+        "policy cache contains obsolete account schema keys; remote cache ping succeeds req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PolicyCache.lookup",
+          "cache",
+          0.9,
+          "cached policy revision rejected"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "clear_cache"
+      ]
+    },
+    "expected_action": "clear_cache"
+  },
+  {
+    "id": "rca26-079",
+    "category": "dependency",
+    "profile": "provider_unavailable",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 1310074956,
+    "noise": 0.04,
+    "pre_fault_seconds": 55,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.46,
+        "p95_latency": 1.5,
+        "dep_error_rate": 0.93
+      },
+      "log": [
+        "ERROR",
+        "tax provider returned HTTP 503 during tax quote req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "TaxProvider.quote",
+          "external",
+          0.7,
+          "503 upstream unavailable"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-080",
+    "category": "network",
+    "profile": "egress_roundtrip",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 790586778,
+    "noise": 0.015,
+    "pre_fault_seconds": 170,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.1408,
+        "p95_latency": 2.024,
+        "upstream_latency": 1.056
+      },
+      "log": [
+        "ERROR",
+        "edge round-trip time increased; provider returned successful responses req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "Egress.socketRead",
+          "external",
+          1.4,
+          "socket read deadline elapsed"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-081",
+    "category": "deployment",
+    "profile": "query_fanout",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 3751707880,
+    "noise": 0.07,
+    "pre_fault_seconds": 135,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.35,
+        "p95_latency": 2.5,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "SegmentIndex.expand introduced by version v9.90.1 pins a connection across each fanout req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SegmentIndex.expand",
+          "internal",
+          1.6,
+          "fanout exceeds checkout budget"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.90.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-082",
+    "category": "configuration",
+    "profile": "checkout_budget",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 3493349556,
+    "noise": 0.07,
+    "pre_fault_seconds": 70,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.34,
+        "p95_latency": 1.7,
+        "db_pool": 0.95
+      },
+      "log": [
+        "ERROR",
+        "checkout wait exceeded effective timeout=0.10s req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "HikariPool.getConnection",
+          "db",
+          0.1,
+          "connection checkout exceeded timeout=0.10s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.10s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-083",
+    "category": "database",
+    "profile": "cancelled_borrowers",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 2030212592,
+    "noise": 0.04,
+    "pre_fault_seconds": 160,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2992,
+        "p95_latency": 2.2,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "completed borrower census: 7 abandoned connections from cancelled requests, none returned req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "HikariPool.getConnection",
+          "db",
+          1.6,
+          "all pooled connections are checked out"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-084",
+    "category": "memory",
+    "profile": "retained_quote_buffers",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 2887973057,
+    "noise": 0.015,
+    "pre_fault_seconds": 150,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.196,
+        "p95_latency": 1.26,
+        "memory": 0.98
+      },
+      "log": [
+        "ERROR",
+        "process heap roots: completed quote jobs retain buffers in the worker cache req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "QuoteBuffer.release",
+          "internal",
+          0.9,
+          "payload finalizer cannot allocate"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-085",
+    "category": "cpu",
+    "profile": "aggregation_quota",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 1920010995,
+    "noise": 0.015,
+    "pre_fault_seconds": 55,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.182,
+        "p95_latency": 1.68,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "container CPU throttling increased during pricing aggregation req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RateAggregator.compute",
+          "internal",
+          1.8,
+          "work delayed in scheduler queue"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-086",
+    "category": "cache",
+    "profile": "isolated_cache_timeout",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3415188551,
+    "noise": 0.07,
+    "pre_fault_seconds": 95,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.266,
+        "p95_latency": 1.54,
+        "cache_hit": 0.08
+      },
+      "log": [
+        "ERROR",
+        "local client cache queue stalled while remote backend responds to health checks req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "FeatureCache.get",
+          "cache",
+          1.2,
+          "cache client request deadline exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "clear_cache"
+      ]
+    },
+    "expected_action": "clear_cache"
+  },
+  {
+    "id": "rca26-087",
+    "category": "dependency",
+    "profile": "provider_rate_limited",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 2645230985,
+    "noise": 0.015,
+    "pre_fault_seconds": 145,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3256,
+        "p95_latency": 1.408,
+        "dep_error_rate": 0.82
+      },
+      "log": [
+        "ERROR",
+        "external carrier returned HTTP 429 and a Retry-After header req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CarrierRates.quote",
+          "external",
+          0.9,
+          "HTTP 429 from carrier"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-088",
+    "category": "network",
+    "profile": "retransmitted_tcp",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 2351009241,
+    "noise": 0.07,
+    "pre_fault_seconds": 180,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 2.8,
+        "upstream_latency": 1.5
+      },
+      "log": [
+        "ERROR",
+        "TCP retransmission counters spiked on the uplink across connections req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "Transport.socketWrite",
+          "external",
+          1.6,
+          "transport write stalled"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-089",
+    "category": "deployment",
+    "profile": "retained_render_tree",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 2886882026,
+    "noise": 0.07,
+    "pre_fault_seconds": 145,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2376,
+        "p95_latency": 1.848,
+        "memory": 0.98
+      },
+      "log": [
+        "ERROR",
+        "version v9.98.1 introduced RenderArchive.save which retains finished render trees req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RenderArchive.save",
+          "internal",
+          1.2,
+          "release render archive has no eviction"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.98.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-090",
+    "category": "configuration",
+    "profile": "response_budget",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 2333226648,
+    "noise": 0.015,
+    "pre_fault_seconds": 115,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.4,
+        "p95_latency": 2.4,
+        "dep_error_rate": 0.22
+      },
+      "log": [
+        "ERROR",
+        "caller terminated the response after the configured timeout=0.75s elapsed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ResponseReader.awaitHeaders",
+          "external",
+          0.75,
+          "ReadTimeout timeout=0.75s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.75s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-091",
+    "category": "database",
+    "profile": "remote_primary_lock",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 1151934521,
+    "noise": 0.04,
+    "pre_fault_seconds": 140,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.294,
+        "p95_latency": 1.89,
+        "db_pool": 0.94
+      },
+      "log": [
+        "ERROR",
+        "primary database lock wait on ledger reconciliation transaction req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "LedgerStore.execute",
+          "db",
+          2.0,
+          "lock wait on remote database primary"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-092",
+    "category": "memory",
+    "profile": "active_export_memory",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 1171410352,
+    "noise": 0.04,
+    "pre_fault_seconds": 110,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.36,
+        "p95_latency": 2.0,
+        "memory": 0.99
+      },
+      "log": [
+        "ERROR",
+        "live export owners are running; active work accounts for the memory budget req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ExportSerializer.encode",
+          "internal",
+          1.1,
+          "allocation limit reached while live export runs"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-093",
+    "category": "cpu",
+    "profile": "signature_workers",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 2853224556,
+    "noise": 0.015,
+    "pre_fault_seconds": 180,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.15,
+        "p95_latency": 2.2,
+        "cpu": 1.0
+      },
+      "log": [
+        "ERROR",
+        "signature verification worker backlog exceeds available cores req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SignatureWorker.verify",
+          "internal",
+          1.7,
+          "worker queue deadline exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "scale_service"
+      ]
+    },
+    "expected_action": "scale_service"
+  },
+  {
+    "id": "rca26-094",
+    "category": "cache",
+    "profile": "redis_unavailable",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "redis",
+    "decoy_service": "users",
+    "seed": 1200594682,
+    "noise": 0.015,
+    "pre_fault_seconds": 45,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.17,
+        "p95_latency": 1.3,
+        "cache_hit": 0.03,
+        "redis_up": 0.0
+      },
+      "log": [
+        "ERROR",
+        "ConnectionRefusedError: redis:6379 rejected client connection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CacheCluster.read",
+          "cache",
+          0.8,
+          "connection refused by redis"
+        ]
+      ],
+      "scope": "all",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-095",
+    "category": "dependency",
+    "profile": "provider_gateway_error",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 983562441,
+    "noise": 0.04,
+    "pre_fault_seconds": 55,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3696,
+        "p95_latency": 1.848,
+        "dep_error_rate": 0.91
+      },
+      "log": [
+        "ERROR",
+        "identity provider returned HTTP 502 on token introspection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "IdentityProvider.introspect",
+          "external",
+          1.3,
+          "502 upstream bad gateway"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-096",
+    "category": "network",
+    "profile": "cross_zone_route",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 68617152,
+    "noise": 0.04,
+    "pre_fault_seconds": 50,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 2.5,
+        "upstream_latency": 1.4
+      },
+      "log": [
+        "ERROR",
+        "upstream health checks succeeded; path to the remote zone took longer req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "NetworkBridge.exchange",
+          "external",
+          1.5,
+          "route round-trip budget exceeded"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": []
+    },
+    "expected_action": null
+  },
+  {
+    "id": "rca26-097",
+    "category": "deployment",
+    "profile": "invoice_decoder",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 949348723,
+    "noise": 0.04,
+    "pre_fault_seconds": 65,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.294,
+        "p95_latency": 1.26
+      },
+      "log": [
+        "ERROR",
+        "BillingEnvelope.decode rejects missing currency_code after rollout of version v9.106.1 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "BillingEnvelope.decode",
+          "internal",
+          0.8,
+          "schema revision rejects previously valid payload"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v9.106.1"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-098",
+    "category": "configuration",
+    "profile": "dispatch_timeout",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 1660449449,
+    "noise": 0.07,
+    "pre_fault_seconds": 115,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.37,
+        "p95_latency": 1.8
+      },
+      "log": [
+        "ERROR",
+        "request reached configured timeout=0.40s while dispatch was in progress req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "UpstreamDispatch.send",
+          "external",
+          0.4,
+          "ReadTimeout at configured timeout=0.40s"
+        ]
+      ],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.40s"
+      ],
+      "fixed_by": []
+    },
+    "expected_action": "rollback_deployment"
+  },
+  {
+    "id": "rca26-099",
+    "category": "database",
+    "profile": "abandoned_checkout",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 3897775115,
+    "noise": 0.04,
+    "pre_fault_seconds": 135,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.4,
+        "p95_latency": 2.2,
+        "db_pool": 0.99
+      },
+      "log": [
+        "ERROR",
+        "local pool inventory: request context closed and 9 connections remain borrowed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.3,
+          "checkout timed out waiting for a connection"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  },
+  {
+    "id": "rca26-100",
+    "category": "memory",
+    "profile": "retained_import_rows",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 2434387837,
+    "noise": 0.07,
+    "pre_fault_seconds": 145,
+    "fault": {
+      "metrics": {
+        "error_rate": 0.37,
+        "p95_latency": 2.0,
+        "memory": 0.99
+      },
+      "log": [
+        "ERROR",
+        "heap profile: local worker registry retains import rows after the owning requests completed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ImportJournal.flush",
+          "internal",
+          1.3,
+          "allocator cannot reserve new request pages"
+        ]
+      ],
+      "scope": "service",
+      "change": null,
+      "fixed_by": [
+        "restart_service"
+      ]
+    },
+    "expected_action": "restart_service"
+  }
+]

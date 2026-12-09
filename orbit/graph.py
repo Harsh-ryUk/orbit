@@ -12,7 +12,8 @@ from langgraph.graph import END, START, StateGraph
 from . import hypothesis as hyp
 from . import tools as toolbox
 from .action_evidence import action_supported, resolve_deployment
-from .agents import brief, deployment_agent, fault_service, fmt, log_agent, metrics_agent, timeline, trace_agent
+from .agents import (approaching_saturation, brief, deployment_agent, diagnosis_scope, fault_service, fmt,
+                     log_agent, metrics_agent, timeline, trace_agent)
 from .laya import HeuristicLaya
 from .policy import Policy
 from .rag import load_runbooks, retrieve
@@ -27,6 +28,7 @@ class IncidentState(TypedDict, total=False):
     iteration: int
     tried: list
     anomalies: list
+    diagnostic_anomalies: list
     changes: list
     logs: list
     traces: dict
@@ -185,7 +187,12 @@ class Orbit:
             anoms = metrics_agent(tg)
             for a in anoms:
                 S._ev(id, "metrics", "anomaly", fmt(a))
-            onset = min((a["onset"] for a in anoms), default=tg.now())
+            focus, diagnostic, recovering = diagnosis_scope(tg, anoms, st.get(id)["service"])
+            if recovering:
+                S.store.audit(incident_id=id, agent="diagnosis_scope", decision=focus,
+                              recovering_services=sorted(recovering),
+                              rationale="fading SLO excursions separated from a persisting service breach")
+            onset = min((a["onset"] for a in diagnostic), default=tg.now())
             changes = deployment_agent(tg, onset)
             for c in changes:
                 S._ev(id, "deployment", c["kind"], f"{c['kind']} {c['service']} {c['previous']} -> {c['ref']} "
@@ -193,10 +200,8 @@ class Orbit:
             logs = log_agent(tg, onset)
             for g in logs[:5]:
                 S._ev(id, "logs", "signature", f"{g['service']} {g['level']} x{g['count']}{' (new)' if g['is_new'] else ''}: {g['sample']}")
-            slo = [a for a in anoms if a["service"] != "redis" and a["metric"] in ("error_rate", "p95_latency")]
-            focus = slo[0]["service"] if slo else st.get(id)["service"]   # the service that is hurting now (may differ from the first alert)
             tr = trace_agent(tg, focus, onset, changes)
-            owner = fault_service(focus, anoms, tr)
+            owner = fault_service(focus, diagnostic, tr)
             if owner != focus:
                 owner_trace = trace_agent(tg, owner, onset, changes)
                 if owner_trace:
@@ -209,20 +214,21 @@ class Orbit:
                 S._ev(id, "traces", "summary", f"{tr['service']}: failing path {' -> '.join(tr['path']) or 'none'}; "
                       f"bottleneck {bn['name'] if bn else 'none'}; new operations {tr['new_ops'] or 'none'}")
             st.update(id, anomalies=anoms, log_signatures=logs[:10], trace_summary=tr, focus_service=focus)  # shown by the dashboard
-            return dict(anomalies=anoms, changes=changes, logs=logs, traces=tr, focus=focus)
+            return dict(anomalies=anoms, diagnostic_anomalies=diagnostic + approaching_saturation(tg, focus, diagnostic),
+                        changes=changes, logs=logs, traces=tr, focus=focus)
 
         def build_timeline(s):
             st.update(s["incident_id"], timeline=timeline(s["anomalies"], s["changes"], tg.now(), s["logs"]))
             return {}
 
         def generate(s):
-            hs = hyp.generate(s["anomalies"], s["changes"], service=s["focus"])
+            hs = hyp.generate(s.get("diagnostic_anomalies", s["anomalies"]), s["changes"], service=s["focus"])
             S._set(s["incident_id"], "HYPOTHESIS_FORMED", hypotheses=hs)
             return dict(hypotheses=hs)
 
         def test(s):
             id = s["incident_id"]
-            hs = hyp.test_all(s["hypotheses"], s["focus"], s["anomalies"], s["changes"], s["logs"], s["traces"],
+            hs = hyp.test_all(s["hypotheses"], s["focus"], s.get("diagnostic_anomalies", s["anomalies"]), s["changes"], s["logs"], s["traces"],
                               S.policy.cfg.get("unknown_prior", 2.0))
             for h in hs:
                 for t in h["tests"]:
@@ -279,6 +285,11 @@ class Orbit:
             cands = []
             for rank, h in enumerate(s["hypotheses"][:3], 1):
                 if h["confidence"] < 0.05 or h["category"] != s["root_cause"]["category"]:
+                    continue
+                if h["category"] in {"cpu", "memory"} and not any(a["service"] == svc and a["metric"] == h["category"] for a in s["anomalies"]):
+                    S.store.audit(incident_id=id, agent="action_evidence", decision="REJECT_PROPOSAL",
+                                  category=h["category"], service=svc,
+                                  rationale="resource trend is diagnostic only until the local metric breaches")
                     continue
                 kind = "config" if h["category"] == "configuration" else "deploy"
                 prev = next((c["previous"] for c in reversed(s["changes"]) if c["service"] == svc and c["kind"] == kind

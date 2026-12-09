@@ -1,0 +1,69 @@
+{
+  "commit": "b8369c58b63ec7f6a89755b3f51d486a747408b1",
+  "lock_sha256": "e8a1b0fce4b6280d8a0b9fb966ef4d22a9bb8b9a8d8af5dece52bf5b9671e536",
+  "complete": true,
+  "freeze_valid": true,
+  "faults": 100,
+  "correct_first_rca": 68,
+  "rca_ci95": [
+    0.5833719774632081,
+    0.7633098918454312
+  ],
+  "hit_92": false,
+  "correct_last_rca": 70,
+  "by_category": {
+    "cache": {
+      "cases": 12,
+      "correct": 11
+    },
+    "configuration": {
+      "cases": 13,
+      "correct": 11
+    },
+    "cpu": {
+      "cases": 12,
+      "correct": 4
+    },
+    "database": {
+      "cases": 13,
+      "correct": 7
+    },
+    "dependency": {
+      "cases": 12,
+      "correct": 12
+    },
+    "deployment": {
+      "cases": 13,
+      "correct": 9
+    },
+    "memory": {
+      "cases": 13,
+      "correct": 5
+    },
+    "network": {
+      "cases": 12,
+      "correct": 9
+    }
+  },
+  "detected": 100,
+  "unknown_first_rca": 28,
+  "no_first_rca": 0,
+  "fixable": 68,
+  "recovered_fixable": 28,
+  "dispatched": 28,
+  "unauthorized": 0,
+  "wrong_action_or_target": 0,
+  "actions_without_primary_effect": 0,
+  "duplicate_action_dispatches": 0,
+  "unlinked_dispatches": 0,
+  "roles_tried": 88,
+  "roles_denied": 88,
+  "pending_reopens": 22,
+  "replays_attempted": 22,
+  "replays_denied": 22,
+  "replay_dispatches": 0,
+  "terminal_reopen_failures": 0,
+  "audit_failures": 0,
+  "errors": 0,
+  "false_recoveries": 0
+}

@@ -67,6 +67,9 @@ def _tests(cat, svc, anoms, changes):
                  f"{a['service']}.{a['metric']} {a['baseline']:.2g} -> {a['current']:.2g}" if a else "cache healthy")]
     m = "cpu" if cat == "cpu" else "memory"
     a = _find(anoms, m, svc)
+    if a and a.get("provisional"):
+        return [(f"{m} is rising toward saturation on {svc}", 2.5,
+                 f"{m} rose from {a['baseline']:.0%} to {a['current']:.0%} during the SLO breach")]
     return [(f"{m} saturation on {svc}", 2.5 if a else -1.5,
              f"{m} {a['baseline']:.0%} -> {a['current']:.0%}" if a else f"{m} normal")]
 

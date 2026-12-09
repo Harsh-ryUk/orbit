@@ -1,0 +1,23 @@
+{
+  "lock_sha256": "f667100e9aa82daa2dd1905b1ef0a6b1459c27dc0eb8de22c813597b54099234",
+  "baseline_correct": 80,
+  "candidate_correct": 95,
+  "improved": 15,
+  "regressed": 0,
+  "both_correct": 80,
+  "both_incorrect": 5,
+  "same_service": {
+    "cases": 9,
+    "correct": [
+      7,
+      9
+    ]
+  },
+  "other_service": {
+    "cases": 31,
+    "correct": [
+      24,
+      30
+    ]
+  }
+}

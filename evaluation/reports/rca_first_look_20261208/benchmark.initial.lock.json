@@ -1,0 +1,31 @@
+{
+  "frozen_at_utc": "2026-12-08T18:31:20.216418+00:00",
+  "fault_cases": 100,
+  "generator_seed": 20261208,
+  "virtual_start": 1000,
+  "success_target": 92,
+  "primary": "Exact cause category in the first audited RCA, denominator all 100 injected faults",
+  "evaluation_files": {
+    "candidate.lock.json": "b3aa936b10d06f042fdf2c64534b47ecc465236b9275317f9119b6d9732233f8",
+    "generate.py": "75dac81bf33e2e1f11f904a09d3109598c1b4df7d3696b57828730dacd63d013",
+    "run.py": "5723a2afc78d0bff56ef76443ae72c70890ab2129c7904c9cf86f2b256ff5f37",
+    "protocol.md": "158f4f78fcf82161b6a6cfed02abb544da6ca6fbcf543d340def69d2f960e7ec",
+    "scenarios.json": "00522785bef35923dd73c51f9b79ae9c1eaa374ca55daefaeeb33e0153ee062f"
+  },
+  "case_mix": {
+    "single_fault": 25,
+    "benign_release": 25,
+    "sparse_logs": 25,
+    "transient_distractor": 25
+  },
+  "categories": {
+    "deployment": 13,
+    "configuration": 13,
+    "database": 13,
+    "memory": 13,
+    "cpu": 12,
+    "cache": 12,
+    "dependency": 12,
+    "network": 12
+  }
+}
