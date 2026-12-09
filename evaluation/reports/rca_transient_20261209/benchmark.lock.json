@@ -1,0 +1,23 @@
+{
+  "frozen_at_utc": "2026-12-09T07:22:16.931981+00:00",
+  "virtual_start": 1000,
+  "target": 92,
+  "seed": 2026120901,
+  "faults": 100,
+  "groups": {
+    "benign_release": 20,
+    "transient_distractor": 40,
+    "single_fault": 20,
+    "sparse_logs": 20
+  },
+  "same_service_distractors": 9,
+  "files": {
+    "source.lock.json": "cd421d3fc5756b8369ef7bf6a3a0e9314b6ec553eacbb02b8bd2ad7071998949",
+    "candidate.patch": "92e36dddae39b253312e9b27c21f2d8c4c2bb3c9264ebfb5fb3553afcf690690",
+    "scenarios.json": "91b61efd78198cd33653ec8fe6998d88d2696c5cf1128cb6e749c710ae100d4a",
+    "generate.py": "8388afa50c7e77837cdfafaee4c4f5acc5f23cac433fcea54640197d7beeb90c",
+    "run.py": "8db5efc9dd5dd0bb0c3812a94b5391e934e402c79cf16ad7943b6bc5904d64ce",
+    "protocol.md": "7d89f6ec530781a9f66c3dc6e1617e5b1e01d39e12dc2e991de70f4b31c1f19f",
+    "../rca_first_look_20261208/run.py": "b19d75c5ea8dbee965df4dc513d3134bb94c6aaeba78e8c144c75abf6e79cf25"
+  }
+}

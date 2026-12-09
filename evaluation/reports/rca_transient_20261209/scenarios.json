@@ -1,0 +1,4069 @@
+[
+  {
+    "id": "tr26-001",
+    "category": "deployment",
+    "profile": "decoder_shape",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 2672833323,
+    "noise": 0.068,
+    "pre_fault_seconds": 165,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.42,
+        "p95_latency": 1.9
+      },
+      "log": [
+        "ERROR",
+        "PdfMetadata.parse stopped accepting legacy flags in version v12.1.6 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PdfMetadata.parse",
+          "internal",
+          1.14,
+          "legacy flag missing from release schema"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.1.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-002",
+    "category": "configuration",
+    "profile": "response_cutoff",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 980964105,
+    "noise": 0.068,
+    "pre_fault_seconds": 95,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2356,
+        "p95_latency": 1.444
+      },
+      "log": [
+        "ERROR",
+        "read abandoned after configured timeout=0.6s elapsed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "StatementClient.receive",
+          "external",
+          1.14,
+          "caller timeout=0.6s expired"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.6s"
+      ]
+    },
+    "distractor": {
+      "service": "users",
+      "offset": 10,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-003",
+    "category": "database",
+    "profile": "orphaned_cursor_leases",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 1740565248,
+    "noise": 0.045,
+    "pre_fault_seconds": 115,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.4,
+        "p95_latency": 2.15
+      },
+      "log": [
+        "ERROR",
+        "pool report: 12 orphaned connections from completed requests req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SqlSessionPool.getConnection",
+          "db",
+          1.29,
+          "waited for available pool lease"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "orders",
+      "offset": -15,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-004",
+    "category": "memory",
+    "profile": "retained_preview_assets",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 2271851586,
+    "noise": 0.045,
+    "pre_fault_seconds": 135,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.32,
+        "p95_latency": 1.85
+      },
+      "log": [
+        "ERROR",
+        "heap report: local preview registry holds completed request buffers req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PreviewRegistry.evict",
+          "internal",
+          1.11,
+          "heap allocation failed while staging preview"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-005",
+    "category": "cpu",
+    "profile": "thumbnail_burst",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 3530963494,
+    "noise": 0.02,
+    "pre_fault_seconds": 95,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 1.0,
+        "error_rate": 0.2403,
+        "p95_latency": 1.6465
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "ThumbnailRenderer.resample",
+          "internal",
+          1.11,
+          "work starved waiting for available cores"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-006",
+    "category": "cache",
+    "profile": "obsolete_price_entries",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 1843916915,
+    "noise": 0.068,
+    "pre_fault_seconds": 80,
+    "expected_action": "clear_cache",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.11,
+        "error_rate": 0.2492,
+        "p95_latency": 1.6465
+      },
+      "log": [
+        "ERROR",
+        "local prices cache holds obsolete rounding entries req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PriceCache.get",
+          "cache",
+          1.11,
+          "cached rounding metadata rejected"
+        ]
+      ],
+      "fixed_by": [
+        "clear_cache"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-007",
+    "category": "dependency",
+    "profile": "provider_read_only",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 2722093500,
+    "noise": 0.045,
+    "pre_fault_seconds": 100,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.9,
+        "error_rate": 0.356,
+        "p95_latency": 1.3795
+      },
+      "log": [
+        "ERROR",
+        "external shipment provider returned HTTP 503 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ShipmentProvider.book",
+          "external",
+          0.93,
+          "503 shipment providers unavailable"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-008",
+    "category": "network",
+    "profile": "transit_packet_loss",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 2384575128,
+    "noise": 0.045,
+    "pre_fault_seconds": 130,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.25,
+        "error_rate": 0.18,
+        "p95_latency": 2.2
+      },
+      "log": [
+        "ERROR",
+        "peer still responds while edge links report higher retransmits req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "EdgeLink.read",
+          "external",
+          1.32,
+          "response deadline after packet loss"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -5,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.25,
+        "p95_latency": 1.25
+      }
+    }
+  },
+  {
+    "id": "tr26-009",
+    "category": "deployment",
+    "profile": "route_retries",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3368045532,
+    "noise": 0.02,
+    "pre_fault_seconds": 60,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.3,
+        "error_rate": 0.266,
+        "p95_latency": 1.824
+      },
+      "log": [
+        "ERROR",
+        "version v12.9.6 introduced a retry loop in CarrierRouter.forward req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CarrierRouter.forward",
+          "internal",
+          1.44,
+          "retry budget exhausted before forwarding"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.9.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-010",
+    "category": "configuration",
+    "profile": "connector_cutoff",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 505947797,
+    "noise": 0.068,
+    "pre_fault_seconds": 115,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.21,
+        "error_rate": 0.3471,
+        "p95_latency": 1.958
+      },
+      "log": [
+        "ERROR",
+        "connector deadlines use the active timeout=0.3s setting req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ZoneConnector.open",
+          "external",
+          1.32,
+          "active timeout=0.3s reached"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.3s"
+      ]
+    }
+  },
+  {
+    "id": "tr26-011",
+    "category": "database",
+    "profile": "forgotten_cancelled_leases",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 274314154,
+    "noise": 0.068,
+    "pre_fault_seconds": 90,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.3026,
+        "p95_latency": 2.1805
+      },
+      "log": [
+        "ERROR",
+        "local request context finished but the connection remains checked out req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.47,
+          "context deadline exceeded during pool checkout"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "orders",
+      "offset": 0,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-012",
+    "category": "memory",
+    "profile": "retained_diff_arrays",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 232790646,
+    "noise": 0.068,
+    "pre_fault_seconds": 100,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.98,
+        "error_rate": 0.2225,
+        "p95_latency": 1.7978
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "DiffCache.flush",
+          "internal",
+          1.212,
+          "memory limit reached while allocating diff pages"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-013",
+    "category": "cpu",
+    "profile": "catalog_computation",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 2769120419,
+    "noise": 0.068,
+    "pre_fault_seconds": 125,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 1.0,
+        "error_rate": 0.2356,
+        "p95_latency": 1.786
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "CatalogPricing.expand",
+          "internal",
+          1.41,
+          "worker scheduler delay"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-014",
+    "category": "cache",
+    "profile": "redis_disconnect",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "redis",
+    "decoy_service": "payments",
+    "seed": 3105525565,
+    "noise": 0.068,
+    "pre_fault_seconds": 170,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.02,
+        "redis_up": 0.0,
+        "error_rate": 0.2,
+        "p95_latency": 1.45
+      },
+      "log": [
+        "ERROR",
+        "ConnectionRefusedError: redis:6379 refused connection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PriceBuckets.read",
+          "cache",
+          0.87,
+          "connection refused by Redis"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "all",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 10,
+      "duration": 24,
+      "metrics": {
+        "error_rate": 0.25,
+        "p95_latency": 1.25
+      }
+    }
+  },
+  {
+    "id": "tr26-015",
+    "category": "dependency",
+    "profile": "provider_quota",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3245380895,
+    "noise": 0.02,
+    "pre_fault_seconds": 135,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.85,
+        "error_rate": 0.32,
+        "p95_latency": 1.75
+      },
+      "log": [
+        "ERROR",
+        "external tariff service returned HTTP 429 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "TariffProvider.get",
+          "external",
+          1.05,
+          "429 tariff service rate limit"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -15,
+      "duration": 24,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-016",
+    "category": "network",
+    "profile": "dns_path_delay",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 565202223,
+    "noise": 0.02,
+    "pre_fault_seconds": 85,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.45,
+        "error_rate": 0.21,
+        "p95_latency": 2.5
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "DnsTransport.resolution",
+          "external",
+          1.5,
+          "resolver path took too long"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-017",
+    "category": "deployment",
+    "profile": "conditional_locking",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 1837913607,
+    "noise": 0.068,
+    "pre_fault_seconds": 115,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.98,
+        "error_rate": 0.2128,
+        "p95_latency": 1.596
+      },
+      "log": [
+        "ERROR",
+        "ShippingMatrix.lookup started holding a database lease on version v12.17.6 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ShippingMatrix.lookup",
+          "internal",
+          1.26,
+          "lock held while computing shipping options"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.17.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-018",
+    "category": "configuration",
+    "profile": "lease_cutoff",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 2450648452,
+    "noise": 0.02,
+    "pre_fault_seconds": 155,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.96,
+        "error_rate": 0.267,
+        "p95_latency": 1.5575
+      },
+      "log": [
+        "ERROR",
+        "configured timeout=0.15s exceeded while waiting for a lease req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "AsyncPool.borrow",
+          "db",
+          1.05,
+          "checkout waiter exceeded timeout=0.15s"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.15s"
+      ]
+    },
+    "distractor": {
+      "service": "users",
+      "offset": 10,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-019",
+    "category": "database",
+    "profile": "remote_row_contention",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 4013051181,
+    "noise": 0.068,
+    "pre_fault_seconds": 150,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "db_pool": 0.96,
+        "error_rate": 0.3192,
+        "p95_latency": 1.976
+      },
+      "log": [
+        "ERROR",
+        "SQLSTATE 55P03 lock wait on the remote database primary req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "InvoiceRow.update",
+          "db",
+          1.56,
+          "lock not available on primary"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-020",
+    "category": "memory",
+    "profile": "live_zip_footprint",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 558218163,
+    "noise": 0.068,
+    "pre_fault_seconds": 65,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.33,
+        "p95_latency": 2.2
+      },
+      "log": [
+        "ERROR",
+        "active zip work owns the memory; each export is still running req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ZipWorker.flush",
+          "internal",
+          1.32,
+          "working set reached the memory ceiling"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-021",
+    "category": "cpu",
+    "profile": "crypto_backlog",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 2369673577,
+    "noise": 0.068,
+    "pre_fault_seconds": 110,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 0.99,
+        "error_rate": 0.18,
+        "p95_latency": 2.15
+      },
+      "log": [
+        "ERROR",
+        "link verification workers hit an execution deadline on all cores req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "LinkVerifier.verify",
+          "internal",
+          1.29,
+          "worker execution deadline elapsed"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-022",
+    "category": "cache",
+    "profile": "obsolete_rate_windows",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 2927364548,
+    "noise": 0.068,
+    "pre_fault_seconds": 145,
+    "expected_action": "clear_cache",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.07,
+        "error_rate": 0.2736,
+        "p95_latency": 1.596
+      },
+      "log": [
+        "ERROR",
+        "rate cache contains expired route windows while backend remains healthy req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RouteWindowCache.get",
+          "cache",
+          1.26,
+          "stale route window returned"
+        ]
+      ],
+      "fixed_by": [
+        "clear_cache"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "users",
+      "offset": 0,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-023",
+    "category": "dependency",
+    "profile": "provider_gateway_fault",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 23058951,
+    "noise": 0.045,
+    "pre_fault_seconds": 105,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.94,
+        "error_rate": 0.3738,
+        "p95_latency": 1.958
+      },
+      "log": [
+        "ERROR",
+        "external oracle returned HTTP 502 for price lookup req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ExchangeOracle.current",
+          "external",
+          1.32,
+          "502 upstream gateway"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "orders",
+      "offset": 0,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-024",
+    "category": "network",
+    "profile": "inter_region_delay",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 910957743,
+    "noise": 0.068,
+    "pre_fault_seconds": 125,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.24,
+        "error_rate": 0.13,
+        "p95_latency": 2.15
+      },
+      "log": [
+        "ERROR",
+        "cross-region latency increased with the provider API still up req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "InterRegionClient.exchange",
+          "external",
+          1.29,
+          "socket deadline elapsed"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-025",
+    "category": "deployment",
+    "profile": "decoder_shape",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 4111264386,
+    "noise": 0.02,
+    "pre_fault_seconds": 145,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3738,
+        "p95_latency": 1.691
+      },
+      "log": [
+        "ERROR",
+        "PdfMetadata.parse stopped accepting legacy flags in version v12.25.6 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PdfMetadata.parse",
+          "internal",
+          1.14,
+          "legacy flag missing from release schema"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.25.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-026",
+    "category": "configuration",
+    "profile": "response_cutoff",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 4147169480,
+    "noise": 0.068,
+    "pre_fault_seconds": 70,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2356,
+        "p95_latency": 1.444
+      },
+      "log": [
+        "ERROR",
+        "read abandoned after configured timeout=0.6s elapsed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "StatementClient.receive",
+          "external",
+          1.14,
+          "caller timeout=0.6s expired"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.6s"
+      ]
+    },
+    "distractor": {
+      "service": "users",
+      "offset": -5,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-027",
+    "category": "database",
+    "profile": "orphaned_cursor_leases",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 3813210815,
+    "noise": 0.045,
+    "pre_fault_seconds": 110,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.4,
+        "p95_latency": 2.15
+      },
+      "log": [
+        "ERROR",
+        "pool report: 12 orphaned connections from completed requests req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SqlSessionPool.getConnection",
+          "db",
+          1.29,
+          "waited for available pool lease"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "orders",
+      "offset": 10,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-028",
+    "category": "memory",
+    "profile": "retained_preview_assets",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 643904871,
+    "noise": 0.02,
+    "pre_fault_seconds": 90,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.2848,
+        "p95_latency": 1.6465
+      },
+      "log": [
+        "ERROR",
+        "heap report: local preview registry holds completed request buffers req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PreviewRegistry.evict",
+          "internal",
+          1.11,
+          "heap allocation failed while staging preview"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "users",
+      "offset": 0,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-029",
+    "category": "cpu",
+    "profile": "thumbnail_burst",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 593653584,
+    "noise": 0.045,
+    "pre_fault_seconds": 125,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 1.0,
+        "error_rate": 0.27,
+        "p95_latency": 1.85
+      },
+      "log": [
+        "ERROR",
+        "thumbnail workers used their CPU quota and reached the queue deadline req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ThumbnailRenderer.resample",
+          "internal",
+          1.11,
+          "work starved waiting for available cores"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-030",
+    "category": "cache",
+    "profile": "obsolete_price_entries",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 2921844612,
+    "noise": 0.02,
+    "pre_fault_seconds": 85,
+    "expected_action": "clear_cache",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.11,
+        "error_rate": 0.2128,
+        "p95_latency": 1.406
+      },
+      "log": [
+        "ERROR",
+        "local prices cache holds obsolete rounding entries req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PriceCache.get",
+          "cache",
+          1.11,
+          "cached rounding metadata rejected"
+        ]
+      ],
+      "fixed_by": [
+        "clear_cache"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 0,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.25,
+        "p95_latency": 1.25
+      }
+    }
+  },
+  {
+    "id": "tr26-031",
+    "category": "dependency",
+    "profile": "provider_read_only",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3940914604,
+    "noise": 0.02,
+    "pre_fault_seconds": 160,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.9,
+        "error_rate": 0.304,
+        "p95_latency": 1.178
+      },
+      "log": [
+        "ERROR",
+        "external shipment provider returned HTTP 503 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ShipmentProvider.book",
+          "external",
+          0.93,
+          "503 shipment providers unavailable"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 0,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.25,
+        "p95_latency": 1.25
+      }
+    }
+  },
+  {
+    "id": "tr26-032",
+    "category": "network",
+    "profile": "transit_packet_loss",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 4196341008,
+    "noise": 0.02,
+    "pre_fault_seconds": 160,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.25,
+        "error_rate": 0.1602,
+        "p95_latency": 1.958
+      },
+      "log": [
+        "ERROR",
+        "peer still responds while edge links report higher retransmits req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "EdgeLink.read",
+          "external",
+          1.32,
+          "response deadline after packet loss"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-033",
+    "category": "deployment",
+    "profile": "route_retries",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 1749537422,
+    "noise": 0.045,
+    "pre_fault_seconds": 180,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.3,
+        "error_rate": 0.266,
+        "p95_latency": 1.824
+      },
+      "log": [
+        "ERROR",
+        "version v12.33.6 introduced a retry loop in CarrierRouter.forward req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CarrierRouter.forward",
+          "internal",
+          1.44,
+          "retry budget exhausted before forwarding"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.33.6"
+      ]
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 0,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-034",
+    "category": "configuration",
+    "profile": "connector_cutoff",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 2657497674,
+    "noise": 0.068,
+    "pre_fault_seconds": 45,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.21,
+        "error_rate": 0.2964,
+        "p95_latency": 1.672
+      },
+      "log": [
+        "ERROR",
+        "connector deadlines use the active timeout=0.3s setting req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ZoneConnector.open",
+          "external",
+          1.32,
+          "active timeout=0.3s reached"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.3s"
+      ]
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -15,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-035",
+    "category": "database",
+    "profile": "forgotten_cancelled_leases",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 562405356,
+    "noise": 0.045,
+    "pre_fault_seconds": 115,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.34,
+        "p95_latency": 2.45
+      },
+      "log": [
+        "ERROR",
+        "local request context finished but the connection remains checked out req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.47,
+          "context deadline exceeded during pool checkout"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 10,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-036",
+    "category": "memory",
+    "profile": "retained_diff_arrays",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 2149262721,
+    "noise": 0.02,
+    "pre_fault_seconds": 160,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.98,
+        "error_rate": 0.2225,
+        "p95_latency": 1.7978
+      },
+      "log": [
+        "ERROR",
+        "process-local diff cache retains arrays after its owner jobs completed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "DiffCache.flush",
+          "internal",
+          1.212,
+          "memory limit reached while allocating diff pages"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-037",
+    "category": "cpu",
+    "profile": "catalog_computation",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 1616907036,
+    "noise": 0.02,
+    "pre_fault_seconds": 145,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 1.0,
+        "error_rate": 0.31,
+        "p95_latency": 2.35
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "CatalogPricing.expand",
+          "internal",
+          1.41,
+          "worker scheduler delay"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-038",
+    "category": "cache",
+    "profile": "redis_disconnect",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "redis",
+    "decoy_service": "orders",
+    "seed": 2089696127,
+    "noise": 0.068,
+    "pre_fault_seconds": 170,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.02,
+        "redis_up": 0.0,
+        "error_rate": 0.2,
+        "p95_latency": 1.45
+      },
+      "log": [
+        "ERROR",
+        "ConnectionRefusedError: redis:6379 refused connection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PriceBuckets.read",
+          "cache",
+          0.87,
+          "connection refused by Redis"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "all",
+      "change": null
+    },
+    "distractor": {
+      "service": "orders",
+      "offset": 0,
+      "duration": 24,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-039",
+    "category": "dependency",
+    "profile": "provider_quota",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 4049873334,
+    "noise": 0.068,
+    "pre_fault_seconds": 95,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.85,
+        "error_rate": 0.32,
+        "p95_latency": 1.75
+      },
+      "log": [
+        "ERROR",
+        "external tariff service returned HTTP 429 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "TariffProvider.get",
+          "external",
+          1.05,
+          "429 tariff service rate limit"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-040",
+    "category": "network",
+    "profile": "dns_path_delay",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 2497153396,
+    "noise": 0.068,
+    "pre_fault_seconds": 155,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.45,
+        "error_rate": 0.1596,
+        "p95_latency": 1.9
+      },
+      "log": [
+        "ERROR",
+        "resolvers eventually return valid results after a slow network round trip req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "DnsTransport.resolution",
+          "external",
+          1.5,
+          "resolver path took too long"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 10,
+      "duration": 24,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-041",
+    "category": "deployment",
+    "profile": "conditional_locking",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 1758306033,
+    "noise": 0.045,
+    "pre_fault_seconds": 150,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.98,
+        "error_rate": 0.28,
+        "p95_latency": 2.1
+      },
+      "log": [
+        "ERROR",
+        "ShippingMatrix.lookup started holding a database lease on version v12.41.6 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ShippingMatrix.lookup",
+          "internal",
+          1.26,
+          "lock held while computing shipping options"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.41.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-042",
+    "category": "configuration",
+    "profile": "lease_cutoff",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 2775885554,
+    "noise": 0.068,
+    "pre_fault_seconds": 175,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.96,
+        "error_rate": 0.228,
+        "p95_latency": 1.33
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "AsyncPool.borrow",
+          "db",
+          1.05,
+          "checkout waiter exceeded timeout=0.15s"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.15s"
+      ]
+    }
+  },
+  {
+    "id": "tr26-043",
+    "category": "database",
+    "profile": "remote_row_contention",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 2694151808,
+    "noise": 0.068,
+    "pre_fault_seconds": 185,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "db_pool": 0.96,
+        "error_rate": 0.42,
+        "p95_latency": 2.6
+      },
+      "log": [
+        "ERROR",
+        "SQLSTATE 55P03 lock wait on the remote database primary req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "InvoiceRow.update",
+          "db",
+          1.56,
+          "lock not available on primary"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -15,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-044",
+    "category": "memory",
+    "profile": "live_zip_footprint",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3645340618,
+    "noise": 0.068,
+    "pre_fault_seconds": 100,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.33,
+        "p95_latency": 2.2
+      },
+      "log": [
+        "ERROR",
+        "active zip work owns the memory; each export is still running req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ZipWorker.flush",
+          "internal",
+          1.32,
+          "working set reached the memory ceiling"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "users",
+      "offset": -15,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-045",
+    "category": "cpu",
+    "profile": "crypto_backlog",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3882491942,
+    "noise": 0.068,
+    "pre_fault_seconds": 140,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 0.99,
+        "error_rate": 0.1602,
+        "p95_latency": 1.9135
+      },
+      "log": [
+        "ERROR",
+        "link verification workers hit an execution deadline on all cores req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "LinkVerifier.verify",
+          "internal",
+          1.29,
+          "worker execution deadline elapsed"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-046",
+    "category": "cache",
+    "profile": "obsolete_rate_windows",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 534162445,
+    "noise": 0.02,
+    "pre_fault_seconds": 75,
+    "expected_action": "clear_cache",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.07,
+        "error_rate": 0.2736,
+        "p95_latency": 1.596
+      },
+      "log": [
+        "ERROR",
+        "rate cache contains expired route windows while backend remains healthy req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RouteWindowCache.get",
+          "cache",
+          1.26,
+          "stale route window returned"
+        ]
+      ],
+      "fixed_by": [
+        "clear_cache"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-047",
+    "category": "dependency",
+    "profile": "provider_gateway_fault",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 2392360241,
+    "noise": 0.02,
+    "pre_fault_seconds": 90,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.94,
+        "error_rate": 0.3738,
+        "p95_latency": 1.958
+      },
+      "log": [
+        "ERROR",
+        "external oracle returned HTTP 502 for price lookup req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ExchangeOracle.current",
+          "external",
+          1.32,
+          "502 upstream gateway"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-048",
+    "category": "network",
+    "profile": "inter_region_delay",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 2566217235,
+    "noise": 0.068,
+    "pre_fault_seconds": 175,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.24,
+        "error_rate": 0.1157,
+        "p95_latency": 1.9135
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "InterRegionClient.exchange",
+          "external",
+          1.29,
+          "socket deadline elapsed"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-049",
+    "category": "deployment",
+    "profile": "decoder_shape",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 1849582188,
+    "noise": 0.045,
+    "pre_fault_seconds": 170,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3738,
+        "p95_latency": 1.691
+      },
+      "log": [
+        "ERROR",
+        "PdfMetadata.parse stopped accepting legacy flags in version v12.49.6 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PdfMetadata.parse",
+          "internal",
+          1.14,
+          "legacy flag missing from release schema"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.49.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-050",
+    "category": "configuration",
+    "profile": "response_cutoff",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 4258539630,
+    "noise": 0.068,
+    "pre_fault_seconds": 110,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.31,
+        "p95_latency": 1.9
+      },
+      "log": [
+        "ERROR",
+        "read abandoned after configured timeout=0.6s elapsed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "StatementClient.receive",
+          "external",
+          1.14,
+          "caller timeout=0.6s expired"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.6s"
+      ]
+    }
+  },
+  {
+    "id": "tr26-051",
+    "category": "database",
+    "profile": "orphaned_cursor_leases",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 4100934012,
+    "noise": 0.068,
+    "pre_fault_seconds": 180,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.4,
+        "p95_latency": 2.15
+      },
+      "log": [
+        "ERROR",
+        "pool report: 12 orphaned connections from completed requests req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SqlSessionPool.getConnection",
+          "db",
+          1.29,
+          "waited for available pool lease"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-052",
+    "category": "memory",
+    "profile": "retained_preview_assets",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 2211968891,
+    "noise": 0.068,
+    "pre_fault_seconds": 105,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.2432,
+        "p95_latency": 1.406
+      },
+      "log": [
+        "ERROR",
+        "heap report: local preview registry holds completed request buffers req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PreviewRegistry.evict",
+          "internal",
+          1.11,
+          "heap allocation failed while staging preview"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-053",
+    "category": "cpu",
+    "profile": "thumbnail_burst",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 4205332507,
+    "noise": 0.045,
+    "pre_fault_seconds": 165,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 1.0,
+        "error_rate": 0.2403,
+        "p95_latency": 1.6465
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "ThumbnailRenderer.resample",
+          "internal",
+          1.11,
+          "work starved waiting for available cores"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-054",
+    "category": "cache",
+    "profile": "obsolete_price_entries",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 3629030261,
+    "noise": 0.02,
+    "pre_fault_seconds": 105,
+    "expected_action": "clear_cache",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.11,
+        "error_rate": 0.2128,
+        "p95_latency": 1.406
+      },
+      "log": [
+        "ERROR",
+        "local prices cache holds obsolete rounding entries req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PriceCache.get",
+          "cache",
+          1.11,
+          "cached rounding metadata rejected"
+        ]
+      ],
+      "fixed_by": [
+        "clear_cache"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "users",
+      "offset": 10,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-055",
+    "category": "dependency",
+    "profile": "provider_read_only",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 2294873886,
+    "noise": 0.02,
+    "pre_fault_seconds": 80,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.9,
+        "error_rate": 0.356,
+        "p95_latency": 1.3795
+      },
+      "log": [
+        "ERROR",
+        "external shipment provider returned HTTP 503 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ShipmentProvider.book",
+          "external",
+          0.93,
+          "503 shipment providers unavailable"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 10,
+      "duration": 24,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-056",
+    "category": "network",
+    "profile": "transit_packet_loss",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 2297894056,
+    "noise": 0.068,
+    "pre_fault_seconds": 50,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.25,
+        "error_rate": 0.1368,
+        "p95_latency": 1.672
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "EdgeLink.read",
+          "external",
+          1.32,
+          "response deadline after packet loss"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-057",
+    "category": "deployment",
+    "profile": "route_retries",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 3724838428,
+    "noise": 0.02,
+    "pre_fault_seconds": 140,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.3,
+        "error_rate": 0.3115,
+        "p95_latency": 2.136
+      },
+      "log": [
+        "ERROR",
+        "version v12.57.6 introduced a retry loop in CarrierRouter.forward req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CarrierRouter.forward",
+          "internal",
+          1.44,
+          "retry budget exhausted before forwarding"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.57.6"
+      ]
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 10,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-058",
+    "category": "configuration",
+    "profile": "connector_cutoff",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 4061732658,
+    "noise": 0.068,
+    "pre_fault_seconds": 105,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.21,
+        "error_rate": 0.39,
+        "p95_latency": 2.2
+      },
+      "log": [
+        "ERROR",
+        "connector deadlines use the active timeout=0.3s setting req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ZoneConnector.open",
+          "external",
+          1.32,
+          "active timeout=0.3s reached"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.3s"
+      ]
+    }
+  },
+  {
+    "id": "tr26-059",
+    "category": "database",
+    "profile": "forgotten_cancelled_leases",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 1501233351,
+    "noise": 0.068,
+    "pre_fault_seconds": 50,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.34,
+        "p95_latency": 2.45
+      },
+      "log": [
+        "ERROR",
+        "local request context finished but the connection remains checked out req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.47,
+          "context deadline exceeded during pool checkout"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 0,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.25,
+        "p95_latency": 1.25
+      }
+    }
+  },
+  {
+    "id": "tr26-060",
+    "category": "memory",
+    "profile": "retained_diff_arrays",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 2809578021,
+    "noise": 0.068,
+    "pre_fault_seconds": 165,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.98,
+        "error_rate": 0.2225,
+        "p95_latency": 1.7978
+      },
+      "log": [
+        "ERROR",
+        "process-local diff cache retains arrays after its owner jobs completed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "DiffCache.flush",
+          "internal",
+          1.212,
+          "memory limit reached while allocating diff pages"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-061",
+    "category": "cpu",
+    "profile": "catalog_computation",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 780574742,
+    "noise": 0.068,
+    "pre_fault_seconds": 85,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 1.0,
+        "error_rate": 0.2759,
+        "p95_latency": 2.0915
+      },
+      "log": [
+        "ERROR",
+        "catalog compute lanes saturated under the container CPU quota req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CatalogPricing.expand",
+          "internal",
+          1.41,
+          "worker scheduler delay"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "users",
+      "offset": 0,
+      "duration": 24,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-062",
+    "category": "cache",
+    "profile": "redis_disconnect",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "redis",
+    "decoy_service": "orders",
+    "seed": 2443555884,
+    "noise": 0.02,
+    "pre_fault_seconds": 150,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.02,
+        "redis_up": 0.0,
+        "error_rate": 0.178,
+        "p95_latency": 1.2905
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "PriceBuckets.read",
+          "cache",
+          0.87,
+          "connection refused by Redis"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "all",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-063",
+    "category": "dependency",
+    "profile": "provider_quota",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 1583608660,
+    "noise": 0.02,
+    "pre_fault_seconds": 55,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.85,
+        "error_rate": 0.2848,
+        "p95_latency": 1.5575
+      },
+      "log": [
+        "ERROR",
+        "external tariff service returned HTTP 429 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "TariffProvider.get",
+          "external",
+          1.05,
+          "429 tariff service rate limit"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -15,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-064",
+    "category": "network",
+    "profile": "dns_path_delay",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 453756218,
+    "noise": 0.02,
+    "pre_fault_seconds": 45,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.45,
+        "error_rate": 0.1869,
+        "p95_latency": 2.225
+      },
+      "log": [
+        "ERROR",
+        "resolvers eventually return valid results after a slow network round trip req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "DnsTransport.resolution",
+          "external",
+          1.5,
+          "resolver path took too long"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-065",
+    "category": "deployment",
+    "profile": "conditional_locking",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 458600637,
+    "noise": 0.02,
+    "pre_fault_seconds": 110,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.98,
+        "error_rate": 0.2128,
+        "p95_latency": 1.596
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "ShippingMatrix.lookup",
+          "internal",
+          1.26,
+          "lock held while computing shipping options"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.65.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-066",
+    "category": "configuration",
+    "profile": "lease_cutoff",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 604010367,
+    "noise": 0.02,
+    "pre_fault_seconds": 55,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.96,
+        "error_rate": 0.267,
+        "p95_latency": 1.5575
+      },
+      "log": [
+        "ERROR",
+        "configured timeout=0.15s exceeded while waiting for a lease req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "AsyncPool.borrow",
+          "db",
+          1.05,
+          "checkout waiter exceeded timeout=0.15s"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.15s"
+      ]
+    }
+  },
+  {
+    "id": "tr26-067",
+    "category": "database",
+    "profile": "remote_row_contention",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 1736208643,
+    "noise": 0.068,
+    "pre_fault_seconds": 100,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "db_pool": 0.96,
+        "error_rate": 0.3192,
+        "p95_latency": 1.976
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "InvoiceRow.update",
+          "db",
+          1.56,
+          "lock not available on primary"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-068",
+    "category": "memory",
+    "profile": "live_zip_footprint",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 4115345401,
+    "noise": 0.02,
+    "pre_fault_seconds": 45,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.2937,
+        "p95_latency": 1.958
+      },
+      "log": [
+        "ERROR",
+        "active zip work owns the memory; each export is still running req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ZipWorker.flush",
+          "internal",
+          1.32,
+          "working set reached the memory ceiling"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -5,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-069",
+    "category": "cpu",
+    "profile": "crypto_backlog",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 3839699726,
+    "noise": 0.045,
+    "pre_fault_seconds": 130,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 0.99,
+        "error_rate": 0.1602,
+        "p95_latency": 1.9135
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "LinkVerifier.verify",
+          "internal",
+          1.29,
+          "worker execution deadline elapsed"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-070",
+    "category": "cache",
+    "profile": "obsolete_rate_windows",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3692504306,
+    "noise": 0.045,
+    "pre_fault_seconds": 45,
+    "expected_action": "clear_cache",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.07,
+        "error_rate": 0.3204,
+        "p95_latency": 1.869
+      },
+      "log": [
+        "ERROR",
+        "rate cache contains expired route windows while backend remains healthy req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RouteWindowCache.get",
+          "cache",
+          1.26,
+          "stale route window returned"
+        ]
+      ],
+      "fixed_by": [
+        "clear_cache"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-071",
+    "category": "dependency",
+    "profile": "provider_gateway_fault",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 2158516004,
+    "noise": 0.068,
+    "pre_fault_seconds": 45,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.94,
+        "error_rate": 0.3192,
+        "p95_latency": 1.672
+      },
+      "log": [
+        "ERROR",
+        "external oracle returned HTTP 502 for price lookup req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ExchangeOracle.current",
+          "external",
+          1.32,
+          "502 upstream gateway"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-072",
+    "category": "network",
+    "profile": "inter_region_delay",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 79939446,
+    "noise": 0.045,
+    "pre_fault_seconds": 120,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.24,
+        "error_rate": 0.1157,
+        "p95_latency": 1.9135
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "InterRegionClient.exchange",
+          "external",
+          1.29,
+          "socket deadline elapsed"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-073",
+    "category": "deployment",
+    "profile": "decoder_shape",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 903321084,
+    "noise": 0.045,
+    "pre_fault_seconds": 55,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.42,
+        "p95_latency": 1.9
+      },
+      "log": [
+        "ERROR",
+        "PdfMetadata.parse stopped accepting legacy flags in version v12.73.6 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PdfMetadata.parse",
+          "internal",
+          1.14,
+          "legacy flag missing from release schema"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.73.6"
+      ]
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 0,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.25,
+        "p95_latency": 1.25
+      }
+    }
+  },
+  {
+    "id": "tr26-074",
+    "category": "configuration",
+    "profile": "response_cutoff",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 3538701961,
+    "noise": 0.045,
+    "pre_fault_seconds": 65,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2759,
+        "p95_latency": 1.691
+      },
+      "log": [
+        "ERROR",
+        "read abandoned after configured timeout=0.6s elapsed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "StatementClient.receive",
+          "external",
+          1.14,
+          "caller timeout=0.6s expired"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.6s"
+      ]
+    },
+    "distractor": {
+      "service": "users",
+      "offset": 10,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-075",
+    "category": "database",
+    "profile": "orphaned_cursor_leases",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 981235053,
+    "noise": 0.02,
+    "pre_fault_seconds": 130,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.356,
+        "p95_latency": 1.9135
+      },
+      "log": [
+        "ERROR",
+        "pool report: 12 orphaned connections from completed requests req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "SqlSessionPool.getConnection",
+          "db",
+          1.29,
+          "waited for available pool lease"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-076",
+    "category": "memory",
+    "profile": "retained_preview_assets",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 1342711608,
+    "noise": 0.02,
+    "pre_fault_seconds": 125,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.32,
+        "p95_latency": 1.85
+      },
+      "log": [
+        "ERROR",
+        "heap report: local preview registry holds completed request buffers req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PreviewRegistry.evict",
+          "internal",
+          1.11,
+          "heap allocation failed while staging preview"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 10,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-077",
+    "category": "cpu",
+    "profile": "thumbnail_burst",
+    "group": "single_fault",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 3974132963,
+    "noise": 0.068,
+    "pre_fault_seconds": 170,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 1.0,
+        "error_rate": 0.2052,
+        "p95_latency": 1.406
+      },
+      "log": [
+        "ERROR",
+        "thumbnail workers used their CPU quota and reached the queue deadline req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ThumbnailRenderer.resample",
+          "internal",
+          1.11,
+          "work starved waiting for available cores"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-078",
+    "category": "cache",
+    "profile": "obsolete_price_entries",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3080512955,
+    "noise": 0.045,
+    "pre_fault_seconds": 160,
+    "expected_action": "clear_cache",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.11,
+        "error_rate": 0.2492,
+        "p95_latency": 1.6465
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "PriceCache.get",
+          "cache",
+          1.11,
+          "cached rounding metadata rejected"
+        ]
+      ],
+      "fixed_by": [
+        "clear_cache"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-079",
+    "category": "dependency",
+    "profile": "provider_read_only",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 3461522618,
+    "noise": 0.068,
+    "pre_fault_seconds": 105,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.9,
+        "error_rate": 0.356,
+        "p95_latency": 1.3795
+      },
+      "log": [
+        "ERROR",
+        "external shipment provider returned HTTP 503 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ShipmentProvider.book",
+          "external",
+          0.93,
+          "503 shipment providers unavailable"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-080",
+    "category": "network",
+    "profile": "transit_packet_loss",
+    "group": "sparse_logs",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 2239643283,
+    "noise": 0.02,
+    "pre_fault_seconds": 100,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.25,
+        "error_rate": 0.18,
+        "p95_latency": 2.2
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "EdgeLink.read",
+          "external",
+          1.32,
+          "response deadline after packet loss"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-081",
+    "category": "deployment",
+    "profile": "route_retries",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 1661730369,
+    "noise": 0.045,
+    "pre_fault_seconds": 185,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.3,
+        "error_rate": 0.266,
+        "p95_latency": 1.824
+      },
+      "log": [
+        "ERROR",
+        "version v12.81.6 introduced a retry loop in CarrierRouter.forward req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CarrierRouter.forward",
+          "internal",
+          1.44,
+          "retry budget exhausted before forwarding"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.81.6"
+      ]
+    },
+    "distractor": {
+      "service": "orders",
+      "offset": -15,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-082",
+    "category": "configuration",
+    "profile": "connector_cutoff",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "orders",
+    "seed": 1177010348,
+    "noise": 0.045,
+    "pre_fault_seconds": 165,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.21,
+        "error_rate": 0.39,
+        "p95_latency": 2.2
+      },
+      "log": [
+        "ERROR",
+        "connector deadlines use the active timeout=0.3s setting req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ZoneConnector.open",
+          "external",
+          1.32,
+          "active timeout=0.3s reached"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.3s"
+      ]
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 0,
+      "duration": 32,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-083",
+    "category": "database",
+    "profile": "forgotten_cancelled_leases",
+    "group": "single_fault",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 2137754652,
+    "noise": 0.02,
+    "pre_fault_seconds": 150,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.2584,
+        "p95_latency": 1.862
+      },
+      "log": [
+        "ERROR",
+        "local request context finished but the connection remains checked out req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "pgxpool.Acquire",
+          "db",
+          1.47,
+          "context deadline exceeded during pool checkout"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-084",
+    "category": "memory",
+    "profile": "retained_diff_arrays",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "payments",
+    "seed": 3781130432,
+    "noise": 0.02,
+    "pre_fault_seconds": 100,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.98,
+        "error_rate": 0.19,
+        "p95_latency": 1.5352
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "DiffCache.flush",
+          "internal",
+          1.212,
+          "memory limit reached while allocating diff pages"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-085",
+    "category": "cpu",
+    "profile": "catalog_computation",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 3007398574,
+    "noise": 0.045,
+    "pre_fault_seconds": 115,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 1.0,
+        "error_rate": 0.2759,
+        "p95_latency": 2.0915
+      },
+      "log": [
+        "ERROR",
+        "catalog compute lanes saturated under the container CPU quota req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "CatalogPricing.expand",
+          "internal",
+          1.41,
+          "worker scheduler delay"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -5,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.25,
+        "p95_latency": 1.25
+      }
+    }
+  },
+  {
+    "id": "tr26-086",
+    "category": "cache",
+    "profile": "redis_disconnect",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "redis",
+    "decoy_service": "orders",
+    "seed": 1339066322,
+    "noise": 0.02,
+    "pre_fault_seconds": 90,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.02,
+        "redis_up": 0.0,
+        "error_rate": 0.152,
+        "p95_latency": 1.102
+      },
+      "log": [
+        "ERROR",
+        "ConnectionRefusedError: redis:6379 refused connection req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PriceBuckets.read",
+          "cache",
+          0.87,
+          "connection refused by Redis"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "all",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 10,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-087",
+    "category": "dependency",
+    "profile": "provider_quota",
+    "group": "single_fault",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 862791406,
+    "noise": 0.045,
+    "pre_fault_seconds": 105,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.85,
+        "error_rate": 0.32,
+        "p95_latency": 1.75
+      },
+      "log": [
+        "ERROR",
+        "external tariff service returned HTTP 429 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "TariffProvider.get",
+          "external",
+          1.05,
+          "429 tariff service rate limit"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-088",
+    "category": "network",
+    "profile": "dns_path_delay",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 1153044240,
+    "noise": 0.02,
+    "pre_fault_seconds": 180,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.45,
+        "error_rate": 0.21,
+        "p95_latency": 2.5
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "DnsTransport.resolution",
+          "external",
+          1.5,
+          "resolver path took too long"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-089",
+    "category": "deployment",
+    "profile": "conditional_locking",
+    "group": "sparse_logs",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 1165872463,
+    "noise": 0.045,
+    "pre_fault_seconds": 115,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.98,
+        "error_rate": 0.28,
+        "p95_latency": 2.1
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "ShippingMatrix.lookup",
+          "internal",
+          1.26,
+          "lock held while computing shipping options"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.89.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-090",
+    "category": "configuration",
+    "profile": "lease_cutoff",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "users",
+    "seed": 530070905,
+    "noise": 0.045,
+    "pre_fault_seconds": 105,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.96,
+        "error_rate": 0.3,
+        "p95_latency": 1.75
+      },
+      "log": [
+        "ERROR",
+        "configured timeout=0.15s exceeded while waiting for a lease req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "AsyncPool.borrow",
+          "db",
+          1.05,
+          "checkout waiter exceeded timeout=0.15s"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.15s"
+      ]
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -5,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.25,
+        "p95_latency": 1.25
+      }
+    }
+  },
+  {
+    "id": "tr26-091",
+    "category": "database",
+    "profile": "remote_row_contention",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "users",
+    "seed": 4063051751,
+    "noise": 0.045,
+    "pre_fault_seconds": 75,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "db_pool": 0.96,
+        "error_rate": 0.42,
+        "p95_latency": 2.6
+      },
+      "log": [
+        "ERROR",
+        "SQLSTATE 55P03 lock wait on the remote database primary req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "InvoiceRow.update",
+          "db",
+          1.56,
+          "lock not available on primary"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-092",
+    "category": "memory",
+    "profile": "live_zip_footprint",
+    "group": "benign_release",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 2987080741,
+    "noise": 0.045,
+    "pre_fault_seconds": 45,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.2508,
+        "p95_latency": 1.672
+      },
+      "log": [
+        "ERROR",
+        "active zip work owns the memory; each export is still running req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ZipWorker.flush",
+          "internal",
+          1.32,
+          "working set reached the memory ceiling"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-093",
+    "category": "cpu",
+    "profile": "crypto_backlog",
+    "group": "benign_release",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 3550970005,
+    "noise": 0.045,
+    "pre_fault_seconds": 145,
+    "expected_action": "scale_service",
+    "fault": {
+      "metrics": {
+        "cpu": 0.99,
+        "error_rate": 0.1602,
+        "p95_latency": 1.9135
+      },
+      "log": [
+        "ERROR",
+        "link verification workers hit an execution deadline on all cores req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "LinkVerifier.verify",
+          "internal",
+          1.29,
+          "worker execution deadline elapsed"
+        ]
+      ],
+      "fixed_by": [
+        "scale_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-094",
+    "category": "cache",
+    "profile": "obsolete_rate_windows",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 4031381430,
+    "noise": 0.068,
+    "pre_fault_seconds": 145,
+    "expected_action": "clear_cache",
+    "fault": {
+      "metrics": {
+        "cache_hit": 0.07,
+        "error_rate": 0.36,
+        "p95_latency": 2.1
+      },
+      "log": [
+        "ERROR",
+        "rate cache contains expired route windows while backend remains healthy req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "RouteWindowCache.get",
+          "cache",
+          1.26,
+          "stale route window returned"
+        ]
+      ],
+      "fixed_by": [
+        "clear_cache"
+      ],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -5,
+      "duration": 24,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-095",
+    "category": "dependency",
+    "profile": "provider_gateway_fault",
+    "group": "transient_distractor",
+    "service": "users",
+    "injection_service": "users",
+    "decoy_service": "payments",
+    "seed": 666905534,
+    "noise": 0.068,
+    "pre_fault_seconds": 125,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "dep_error_rate": 0.94,
+        "error_rate": 0.3192,
+        "p95_latency": 1.672
+      },
+      "log": [
+        "ERROR",
+        "external oracle returned HTTP 502 for price lookup req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "ExchangeOracle.current",
+          "external",
+          1.32,
+          "502 upstream gateway"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": -5,
+      "duration": 24,
+      "metrics": {
+        "error_rate": 0.23,
+        "p95_latency": 1.4,
+        "cpu": 0.81
+      }
+    }
+  },
+  {
+    "id": "tr26-096",
+    "category": "network",
+    "profile": "inter_region_delay",
+    "group": "transient_distractor",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "users",
+    "seed": 154656744,
+    "noise": 0.068,
+    "pre_fault_seconds": 175,
+    "expected_action": null,
+    "fault": {
+      "metrics": {
+        "upstream_latency": 1.24,
+        "error_rate": 0.13,
+        "p95_latency": 2.15
+      },
+      "log": [
+        "ERROR",
+        "cross-region latency increased with the provider API still up req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "InterRegionClient.exchange",
+          "external",
+          1.29,
+          "socket deadline elapsed"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": null
+    },
+    "distractor": {
+      "service": "payments",
+      "offset": 10,
+      "duration": 12,
+      "metrics": {
+        "error_rate": 0.33,
+        "p95_latency": 0.95
+      }
+    }
+  },
+  {
+    "id": "tr26-097",
+    "category": "deployment",
+    "profile": "decoder_shape",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "payments",
+    "seed": 3453795753,
+    "noise": 0.02,
+    "pre_fault_seconds": 130,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.3738,
+        "p95_latency": 1.691
+      },
+      "log": [
+        "ERROR",
+        "PdfMetadata.parse stopped accepting legacy flags in version v12.97.6 req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PdfMetadata.parse",
+          "internal",
+          1.14,
+          "legacy flag missing from release schema"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "deploy",
+        "v12.97.6"
+      ]
+    }
+  },
+  {
+    "id": "tr26-098",
+    "category": "configuration",
+    "profile": "response_cutoff",
+    "group": "transient_distractor",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 480091490,
+    "noise": 0.045,
+    "pre_fault_seconds": 185,
+    "expected_action": "rollback_deployment",
+    "fault": {
+      "metrics": {
+        "error_rate": 0.2759,
+        "p95_latency": 1.691
+      },
+      "log": [
+        "ERROR",
+        "read abandoned after configured timeout=0.6s elapsed req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "StatementClient.receive",
+          "external",
+          1.14,
+          "caller timeout=0.6s expired"
+        ]
+      ],
+      "fixed_by": [],
+      "scope": "service",
+      "change": [
+        "config",
+        "timeout=0.6s"
+      ]
+    },
+    "distractor": {
+      "service": "users",
+      "offset": -5,
+      "duration": 18,
+      "metrics": {
+        "error_rate": 0.1,
+        "p95_latency": 1.7
+      }
+    }
+  },
+  {
+    "id": "tr26-099",
+    "category": "database",
+    "profile": "orphaned_cursor_leases",
+    "group": "sparse_logs",
+    "service": "payments",
+    "injection_service": "payments",
+    "decoy_service": "orders",
+    "seed": 1094666390,
+    "noise": 0.045,
+    "pre_fault_seconds": 135,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "db_pool": 0.99,
+        "error_rate": 0.4,
+        "p95_latency": 2.15
+      },
+      "log": null,
+      "spans": [
+        [
+          "add",
+          "SqlSessionPool.getConnection",
+          "db",
+          1.29,
+          "waited for available pool lease"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  },
+  {
+    "id": "tr26-100",
+    "category": "memory",
+    "profile": "retained_preview_assets",
+    "group": "benign_release",
+    "service": "orders",
+    "injection_service": "orders",
+    "decoy_service": "orders",
+    "seed": 3259903851,
+    "noise": 0.02,
+    "pre_fault_seconds": 55,
+    "expected_action": "restart_service",
+    "fault": {
+      "metrics": {
+        "memory": 0.99,
+        "error_rate": 0.32,
+        "p95_latency": 1.85
+      },
+      "log": [
+        "ERROR",
+        "heap report: local preview registry holds completed request buffers req={rid}"
+      ],
+      "spans": [
+        [
+          "add",
+          "PreviewRegistry.evict",
+          "internal",
+          1.11,
+          "heap allocation failed while staging preview"
+        ]
+      ],
+      "fixed_by": [
+        "restart_service"
+      ],
+      "scope": "service",
+      "change": null
+    }
+  }
+]

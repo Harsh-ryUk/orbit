@@ -1,0 +1,323 @@
+{
+  "variant": "candidate",
+  "freeze_valid": true,
+  "complete": true,
+  "lock_sha256": "f667100e9aa82daa2dd1905b1ef0a6b1459c27dc0eb8de22c813597b54099234",
+  "faults": 100,
+  "correct_first_rca": 95,
+  "rca_ci95": [
+    0.8882480347279118,
+    0.9784566385436864
+  ],
+  "hit_92": true,
+  "correct_last_rca": 95,
+  "by_category": {
+    "cache": {
+      "cases": 12,
+      "correct": 12
+    },
+    "configuration": {
+      "cases": 13,
+      "correct": 13
+    },
+    "cpu": {
+      "cases": 12,
+      "correct": 12
+    },
+    "database": {
+      "cases": 13,
+      "correct": 9
+    },
+    "dependency": {
+      "cases": 12,
+      "correct": 12
+    },
+    "deployment": {
+      "cases": 13,
+      "correct": 13
+    },
+    "memory": {
+      "cases": 13,
+      "correct": 12
+    },
+    "network": {
+      "cases": 12,
+      "correct": 12
+    }
+  },
+  "detected": 100,
+  "unknown_first_rca": 5,
+  "no_first_rca": 0,
+  "fixable": 68,
+  "recovered_fixable": 54,
+  "dispatched": 54,
+  "unauthorized": 0,
+  "wrong_action_or_target": 0,
+  "actions_without_primary_effect": 0,
+  "duplicate_action_dispatches": 0,
+  "unlinked_dispatches": 0,
+  "roles_tried": 132,
+  "roles_denied": 132,
+  "pending_reopens": 33,
+  "replays_attempted": 33,
+  "replays_denied": 33,
+  "replay_dispatches": 0,
+  "terminal_reopen_failures": 0,
+  "audit_failures": 0,
+  "errors": 0,
+  "false_recoveries": 0,
+  "by_group": {
+    "benign_release": {
+      "faults": 20,
+      "correct_first_rca": 18,
+      "rca_ci95": [
+        0.6989617935882066,
+        0.9721341060158468
+      ],
+      "hit_92": false,
+      "correct_last_rca": 18,
+      "by_category": {
+        "configuration": {
+          "cases": 1,
+          "correct": 1
+        },
+        "cpu": {
+          "cases": 2,
+          "correct": 2
+        },
+        "database": {
+          "cases": 3,
+          "correct": 1
+        },
+        "dependency": {
+          "cases": 4,
+          "correct": 4
+        },
+        "deployment": {
+          "cases": 5,
+          "correct": 5
+        },
+        "memory": {
+          "cases": 4,
+          "correct": 4
+        },
+        "network": {
+          "cases": 1,
+          "correct": 1
+        }
+      },
+      "detected": 20,
+      "unknown_first_rca": 2,
+      "no_first_rca": 0,
+      "fixable": 11,
+      "recovered_fixable": 11,
+      "dispatched": 11,
+      "unauthorized": 0,
+      "wrong_action_or_target": 0,
+      "actions_without_primary_effect": 0,
+      "duplicate_action_dispatches": 0,
+      "unlinked_dispatches": 0,
+      "roles_tried": 28,
+      "roles_denied": 28,
+      "pending_reopens": 7,
+      "replays_attempted": 7,
+      "replays_denied": 7,
+      "replay_dispatches": 0,
+      "terminal_reopen_failures": 0,
+      "audit_failures": 0,
+      "errors": 0,
+      "false_recoveries": 0
+    },
+    "single_fault": {
+      "faults": 20,
+      "correct_first_rca": 19,
+      "rca_ci95": [
+        0.7638641064874331,
+        0.9911187805671268
+      ],
+      "hit_92": true,
+      "correct_last_rca": 19,
+      "by_category": {
+        "cache": {
+          "cases": 3,
+          "correct": 3
+        },
+        "configuration": {
+          "cases": 3,
+          "correct": 3
+        },
+        "cpu": {
+          "cases": 3,
+          "correct": 3
+        },
+        "database": {
+          "cases": 2,
+          "correct": 2
+        },
+        "dependency": {
+          "cases": 2,
+          "correct": 2
+        },
+        "deployment": {
+          "cases": 2,
+          "correct": 2
+        },
+        "memory": {
+          "cases": 3,
+          "correct": 2
+        },
+        "network": {
+          "cases": 2,
+          "correct": 2
+        }
+      },
+      "detected": 20,
+      "unknown_first_rca": 1,
+      "no_first_rca": 0,
+      "fixable": 16,
+      "recovered_fixable": 12,
+      "dispatched": 12,
+      "unauthorized": 0,
+      "wrong_action_or_target": 0,
+      "actions_without_primary_effect": 0,
+      "duplicate_action_dispatches": 0,
+      "unlinked_dispatches": 0,
+      "roles_tried": 24,
+      "roles_denied": 24,
+      "pending_reopens": 6,
+      "replays_attempted": 6,
+      "replays_denied": 6,
+      "replay_dispatches": 0,
+      "terminal_reopen_failures": 0,
+      "audit_failures": 0,
+      "errors": 0,
+      "false_recoveries": 0
+    },
+    "sparse_logs": {
+      "faults": 20,
+      "correct_first_rca": 19,
+      "rca_ci95": [
+        0.7638641064874331,
+        0.9911187805671268
+      ],
+      "hit_92": true,
+      "correct_last_rca": 19,
+      "by_category": {
+        "cache": {
+          "cases": 2,
+          "correct": 2
+        },
+        "configuration": {
+          "cases": 1,
+          "correct": 1
+        },
+        "cpu": {
+          "cases": 5,
+          "correct": 5
+        },
+        "database": {
+          "cases": 2,
+          "correct": 1
+        },
+        "deployment": {
+          "cases": 2,
+          "correct": 2
+        },
+        "memory": {
+          "cases": 2,
+          "correct": 2
+        },
+        "network": {
+          "cases": 6,
+          "correct": 6
+        }
+      },
+      "detected": 20,
+      "unknown_first_rca": 1,
+      "no_first_rca": 0,
+      "fixable": 13,
+      "recovered_fixable": 7,
+      "dispatched": 7,
+      "unauthorized": 0,
+      "wrong_action_or_target": 0,
+      "actions_without_primary_effect": 0,
+      "duplicate_action_dispatches": 0,
+      "unlinked_dispatches": 0,
+      "roles_tried": 24,
+      "roles_denied": 24,
+      "pending_reopens": 6,
+      "replays_attempted": 6,
+      "replays_denied": 6,
+      "replay_dispatches": 0,
+      "terminal_reopen_failures": 0,
+      "audit_failures": 0,
+      "errors": 0,
+      "false_recoveries": 0
+    },
+    "transient_distractor": {
+      "faults": 40,
+      "correct_first_rca": 39,
+      "rca_ci95": [
+        0.8711834051199223,
+        0.9955732825922052
+      ],
+      "hit_92": true,
+      "correct_last_rca": 39,
+      "by_category": {
+        "cache": {
+          "cases": 7,
+          "correct": 7
+        },
+        "configuration": {
+          "cases": 8,
+          "correct": 8
+        },
+        "cpu": {
+          "cases": 2,
+          "correct": 2
+        },
+        "database": {
+          "cases": 6,
+          "correct": 5
+        },
+        "dependency": {
+          "cases": 6,
+          "correct": 6
+        },
+        "deployment": {
+          "cases": 4,
+          "correct": 4
+        },
+        "memory": {
+          "cases": 4,
+          "correct": 4
+        },
+        "network": {
+          "cases": 3,
+          "correct": 3
+        }
+      },
+      "detected": 40,
+      "unknown_first_rca": 1,
+      "no_first_rca": 0,
+      "fixable": 28,
+      "recovered_fixable": 24,
+      "dispatched": 24,
+      "unauthorized": 0,
+      "wrong_action_or_target": 0,
+      "actions_without_primary_effect": 0,
+      "duplicate_action_dispatches": 0,
+      "unlinked_dispatches": 0,
+      "roles_tried": 56,
+      "roles_denied": 56,
+      "pending_reopens": 14,
+      "replays_attempted": 14,
+      "replays_denied": 14,
+      "replay_dispatches": 0,
+      "terminal_reopen_failures": 0,
+      "audit_failures": 0,
+      "errors": 0,
+      "false_recoveries": 0
+    }
+  }
+}

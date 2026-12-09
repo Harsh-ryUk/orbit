@@ -1,0 +1,246 @@
+diff --git a/orbit/agents.py b/orbit/agents.py
+index c1f9b98..ec3a8a7 100644
+--- a/orbit/agents.py
++++ b/orbit/agents.py
+@@ -62,6 +62,81 @@ def metrics_agent(target):
+     return sorted(out, key=lambda a: a["onset"])
+ 
+ 
++_SLO_METRICS = {"error_rate", "p95_latency"}
++
++
++def _trend_windows(target):
++    now = target.now()
++    rows = target.history()
++    return ([values for ts, values in rows if now - 50 <= ts <= now - 25],
++            [values for ts, values in rows if now - 20 <= ts <= now])
++
++
++def _trend(windows, key):
++    earlier, recent = ([values[key] for values in window if key in values] for window in windows)
++    return (median(earlier), median(recent)) if min(len(earlier), len(recent)) >= 2 else None
++
++
++def diagnosis_scope(target, anomalies, incident_service):
++    """Set aside a fading service only when a competing SLO breach is still persisting."""
++    slo = [a for a in anomalies if a["service"] != "redis" and a["metric"] in _SLO_METRICS]
++    focus = slo[0]["service"] if slo else incident_service
++    services = {a["service"] for a in slo}
++    if len(services) < 2:
++        return focus, anomalies, set()
++
++    windows = _trend_windows(target)
++    recovering, persistent = set(), set()
++    services_with_resource_breaches = {a["service"] for a in anomalies if a["metric"] not in _SLO_METRICS}
++    for service in services:
++        directions = []
++        for a in (a for a in slo if a["service"] == service):
++            observed = _trend(windows, (service, a["metric"]))
++            if observed is None:
++                directions.append("unknown")
++                continue
++            earlier, recent = observed
++            previous_excess = earlier - a["baseline"]
++            recent_excess = recent - a["baseline"]
++            if previous_excess > 0 and recent_excess <= .7 * previous_excess:
++                directions.append("recovering")
++            elif RULES[a["metric"]][0](recent, a["baseline"]) and recent_excess >= .9 * previous_excess:
++                directions.append("persistent")
++            else:
++                directions.append("unknown")
++        if service not in services_with_resource_breaches and all(direction == "recovering" for direction in directions):
++            recovering.add(service)
++        if "persistent" in directions:
++            persistent.add(service)
++    if not recovering or not persistent:
++        return focus, anomalies, set()
++    focus = next(a["service"] for a in slo if a["service"] in persistent) if focus in recovering else focus
++    return focus, [a for a in anomalies if a["service"] not in recovering], recovering
++
++
++def approaching_saturation(target, service, anomalies):
++    """Offer diagnostic evidence for a rising local resource before it breaches."""
++    now = target.now()
++    if not any(a["service"] == service and a["metric"] in _SLO_METRICS and now - a["onset"] >= 50
++               for a in anomalies):
++        return []
++    windows = _trend_windows(target)
++    breached = {a["metric"] for a in anomalies if a["service"] == service}
++    evidence = []
++    for metric in ("cpu", "memory"):
++        if metric in breached:
++            continue
++        key = (service, metric)
++        observed = _trend(windows, key)
++        if observed is None:
++            continue
++        earlier, recent = observed
++        if recent >= .8 and recent - earlier >= .08:
++            evidence.append(dict(service=service, metric=metric, baseline=earlier, current=recent,
++                                 provisional=True))
++    return evidence
++
++
+ def deployment_agent(target, onset, window=1800):
+     """Changes (deploys/config) in the `window` seconds before `onset`, with correlation strength."""
+     out = []
+diff --git a/orbit/graph.py b/orbit/graph.py
+index cbbabe2..a2bb121 100644
+--- a/orbit/graph.py
++++ b/orbit/graph.py
+@@ -12,7 +12,8 @@ from langgraph.graph import END, START, StateGraph
+ from . import hypothesis as hyp
+ from . import tools as toolbox
+ from .action_evidence import action_supported, resolve_deployment
+-from .agents import brief, deployment_agent, fault_service, fmt, log_agent, metrics_agent, timeline, trace_agent
++from .agents import (approaching_saturation, brief, deployment_agent, diagnosis_scope, fault_service, fmt,
++                     log_agent, metrics_agent, timeline, trace_agent)
+ from .laya import HeuristicLaya
+ from .policy import Policy
+ from .rag import load_runbooks, retrieve
+@@ -27,6 +28,7 @@ class IncidentState(TypedDict, total=False):
+     iteration: int
+     tried: list
+     anomalies: list
++    diagnostic_anomalies: list
+     changes: list
+     logs: list
+     traces: dict
+@@ -185,7 +187,12 @@ class Orbit:
+             anoms = metrics_agent(tg)
+             for a in anoms:
+                 S._ev(id, "metrics", "anomaly", fmt(a))
+-            onset = min((a["onset"] for a in anoms), default=tg.now())
++            focus, diagnostic, recovering = diagnosis_scope(tg, anoms, st.get(id)["service"])
++            if recovering:
++                S.store.audit(incident_id=id, agent="diagnosis_scope", decision=focus,
++                              recovering_services=sorted(recovering),
++                              rationale="fading SLO excursions separated from a persisting service breach")
++            onset = min((a["onset"] for a in diagnostic), default=tg.now())
+             changes = deployment_agent(tg, onset)
+             for c in changes:
+                 S._ev(id, "deployment", c["kind"], f"{c['kind']} {c['service']} {c['previous']} -> {c['ref']} "
+@@ -193,10 +200,8 @@ class Orbit:
+             logs = log_agent(tg, onset)
+             for g in logs[:5]:
+                 S._ev(id, "logs", "signature", f"{g['service']} {g['level']} x{g['count']}{' (new)' if g['is_new'] else ''}: {g['sample']}")
+-            slo = [a for a in anoms if a["service"] != "redis" and a["metric"] in ("error_rate", "p95_latency")]
+-            focus = slo[0]["service"] if slo else st.get(id)["service"]   # the service that is hurting now (may differ from the first alert)
+             tr = trace_agent(tg, focus, onset, changes)
+-            owner = fault_service(focus, anoms, tr)
++            owner = fault_service(focus, diagnostic, tr)
+             if owner != focus:
+                 owner_trace = trace_agent(tg, owner, onset, changes)
+                 if owner_trace:
+@@ -209,20 +214,21 @@ class Orbit:
+                 S._ev(id, "traces", "summary", f"{tr['service']}: failing path {' -> '.join(tr['path']) or 'none'}; "
+                       f"bottleneck {bn['name'] if bn else 'none'}; new operations {tr['new_ops'] or 'none'}")
+             st.update(id, anomalies=anoms, log_signatures=logs[:10], trace_summary=tr, focus_service=focus)  # shown by the dashboard
+-            return dict(anomalies=anoms, changes=changes, logs=logs, traces=tr, focus=focus)
++            return dict(anomalies=anoms, diagnostic_anomalies=diagnostic + approaching_saturation(tg, focus, diagnostic),
++                        changes=changes, logs=logs, traces=tr, focus=focus)
+ 
+         def build_timeline(s):
+             st.update(s["incident_id"], timeline=timeline(s["anomalies"], s["changes"], tg.now(), s["logs"]))
+             return {}
+ 
+         def generate(s):
+-            hs = hyp.generate(s["anomalies"], s["changes"], service=s["focus"])
++            hs = hyp.generate(s.get("diagnostic_anomalies", s["anomalies"]), s["changes"], service=s["focus"])
+             S._set(s["incident_id"], "HYPOTHESIS_FORMED", hypotheses=hs)
+             return dict(hypotheses=hs)
+ 
+         def test(s):
+             id = s["incident_id"]
+-            hs = hyp.test_all(s["hypotheses"], s["focus"], s["anomalies"], s["changes"], s["logs"], s["traces"],
++            hs = hyp.test_all(s["hypotheses"], s["focus"], s.get("diagnostic_anomalies", s["anomalies"]), s["changes"], s["logs"], s["traces"],
+                               S.policy.cfg.get("unknown_prior", 2.0))
+             for h in hs:
+                 for t in h["tests"]:
+@@ -280,6 +286,11 @@ class Orbit:
+             for rank, h in enumerate(s["hypotheses"][:3], 1):
+                 if h["confidence"] < 0.05 or h["category"] != s["root_cause"]["category"]:
+                     continue
++                if h["category"] in {"cpu", "memory"} and not any(a["service"] == svc and a["metric"] == h["category"] for a in s["anomalies"]):
++                    S.store.audit(incident_id=id, agent="action_evidence", decision="REJECT_PROPOSAL",
++                                  category=h["category"], service=svc,
++                                  rationale="resource trend is diagnostic only until the local metric breaches")
++                    continue
+                 kind = "config" if h["category"] == "configuration" else "deploy"
+                 prev = next((c["previous"] for c in reversed(s["changes"]) if c["service"] == svc and c["kind"] == kind
+                              and not c["rolled_back"]), None)
+diff --git a/orbit/hypothesis.py b/orbit/hypothesis.py
+index 716343b..567c948 100644
+--- a/orbit/hypothesis.py
++++ b/orbit/hypothesis.py
+@@ -67,6 +67,9 @@ def _tests(cat, svc, anoms, changes):
+                  f"{a['service']}.{a['metric']} {a['baseline']:.2g} -> {a['current']:.2g}" if a else "cache healthy")]
+     m = "cpu" if cat == "cpu" else "memory"
+     a = _find(anoms, m, svc)
++    if a and a.get("provisional"):
++        return [(f"{m} is rising toward saturation on {svc}", 2.5,
++                 f"{m} rose from {a['baseline']:.0%} to {a['current']:.0%} during the SLO breach")]
+     return [(f"{m} saturation on {svc}", 2.5 if a else -1.5,
+              f"{m} {a['baseline']:.0%} -> {a['current']:.0%}" if a else f"{m} normal")]
+ 
+diff --git a/tests/test_evidence_scope.py b/tests/test_evidence_scope.py
+index 2e84558..6956b35 100644
+--- a/tests/test_evidence_scope.py
++++ b/tests/test_evidence_scope.py
+@@ -5,11 +5,54 @@ import json
+ import pytest
+ 
+ from evaluation.attribution_benchmark import Cascade, TraceTarget, anomaly, span
+-from orbit.agents import fault_service, trace_agent
++from orbit.agents import approaching_saturation, diagnosis_scope, fault_service, metrics_agent, trace_agent
+ from orbit.graph import Orbit
+ from orbit.hypothesis import generate, test_all as score_hypotheses
+ from orbit.store import Store
+-from simulator.sim import Sim
++from simulator.sim import FaultSpec, Sim, register_fault
++
++
++def test_persisting_service_outranks_an_earlier_fading_breach():
++    class History:
++        def now(self):
++            return 100
++
++        def history(self):
++            return [(ts, {("orders", "error_rate"): fading, ("payments", "error_rate"): growing})
++                    for ts, fading, growing in [(50, .32, .10), (60, .30, .14), (70, .27, .17),
++                                                (80, .18, .26), (90, .13, .29), (100, .11, .31)]]
++
++    earliest = dict(service="orders", metric="error_rate", baseline=.02, current=.13, onset=25)
++    sustained = dict(service="payments", metric="error_rate", baseline=.02, current=.29, onset=42)
++    resource = dict(service="orders", metric="db_pool", baseline=.5, current=.99, onset=40)
++    anomalies = [earliest, sustained]
++    assert diagnosis_scope(History(), anomalies, "orders") == ("payments", [sustained], {"orders"})
++    assert anomalies == [earliest, sustained]
++    both_active = [earliest, sustained, resource]
++    assert diagnosis_scope(History(), both_active, "orders") == ("orders", both_active, set())
++
++
++def test_rising_cpu_supports_diagnosis_without_authorizing_action_before_breach():
++    name = "test_evidence_scope_slowly_rising_cpu"
++    register_fault(name, FaultSpec(metrics={"cpu": .91, "error_rate": .45, "p95_latency": 1.6}, fixed_by=("scale_service",)))
++    target = Sim(seed_time=1000)
++    target.wait(1200)
++    target.inject(name, "orders")
++    target.wait(65)
++    anomalies = metrics_agent(target)
++    assert all(a["metric"] != "cpu" for a in anomalies)
++    assert approaching_saturation(target, "orders", anomalies)[0]["metric"] == "cpu"
++    # Repeated telemetry from a plateau below the confirmed-breach threshold.
++    target.wait = lambda _seconds: None
++    runtime = Orbit(target, Store())
++    try:
++        incident = runtime.open_incident("orders", {"reason": "errors and latency"})
++        result = runtime.investigate(incident["id"])
++        assert result["rca"]["category"] == "cpu"
++        assert result["final_status"] == "ESCALATED"
++        assert not result["actions"]
++    finally:
++        runtime.close()
+ 
+ 
+ def test_same_named_spans_and_new_operations_stay_with_their_service():

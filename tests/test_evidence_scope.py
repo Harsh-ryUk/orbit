@@ -5,11 +5,54 @@ import json
 import pytest
 
 from evaluation.attribution_benchmark import Cascade, TraceTarget, anomaly, span
-from orbit.agents import fault_service, trace_agent
+from orbit.agents import approaching_saturation, diagnosis_scope, fault_service, metrics_agent, trace_agent
 from orbit.graph import Orbit
 from orbit.hypothesis import generate, test_all as score_hypotheses
 from orbit.store import Store
-from simulator.sim import Sim
+from simulator.sim import FaultSpec, Sim, register_fault
+
+
+def test_persisting_service_outranks_an_earlier_fading_breach():
+    class History:
+        def now(self):
+            return 100
+
+        def history(self):
+            return [(ts, {("orders", "error_rate"): fading, ("payments", "error_rate"): growing})
+                    for ts, fading, growing in [(50, .32, .10), (60, .30, .14), (70, .27, .17),
+                                                (80, .18, .26), (90, .13, .29), (100, .11, .31)]]
+
+    earliest = dict(service="orders", metric="error_rate", baseline=.02, current=.13, onset=25)
+    sustained = dict(service="payments", metric="error_rate", baseline=.02, current=.29, onset=42)
+    resource = dict(service="orders", metric="db_pool", baseline=.5, current=.99, onset=40)
+    anomalies = [earliest, sustained]
+    assert diagnosis_scope(History(), anomalies, "orders") == ("payments", [sustained], {"orders"})
+    assert anomalies == [earliest, sustained]
+    both_active = [earliest, sustained, resource]
+    assert diagnosis_scope(History(), both_active, "orders") == ("orders", both_active, set())
+
+
+def test_rising_cpu_supports_diagnosis_without_authorizing_action_before_breach():
+    name = "test_evidence_scope_slowly_rising_cpu"
+    register_fault(name, FaultSpec(metrics={"cpu": .91, "error_rate": .45, "p95_latency": 1.6}, fixed_by=("scale_service",)))
+    target = Sim(seed_time=1000)
+    target.wait(1200)
+    target.inject(name, "orders")
+    target.wait(65)
+    anomalies = metrics_agent(target)
+    assert all(a["metric"] != "cpu" for a in anomalies)
+    assert approaching_saturation(target, "orders", anomalies)[0]["metric"] == "cpu"
+    # Repeated telemetry from a plateau below the confirmed-breach threshold.
+    target.wait = lambda _seconds: None
+    runtime = Orbit(target, Store())
+    try:
+        incident = runtime.open_incident("orders", {"reason": "errors and latency"})
+        result = runtime.investigate(incident["id"])
+        assert result["rca"]["category"] == "cpu"
+        assert result["final_status"] == "ESCALATED"
+        assert not result["actions"]
+    finally:
+        runtime.close()
 
 
 def test_same_named_spans_and_new_operations_stay_with_their_service():
